@@ -60,3 +60,12 @@ Maribor|46.531,15.616|Slovenia
 Inverness|57.453,-4.248|Scotland
 Ushuaia|-54.816,-68.36|Argentina`
 ].map(group=>group.split('\n').map(line=>line.split('|')))
+
+// Afula city circuit, south to north.
+const afulaStops = [
+ '32.6076567,35.2891356',
+ '32.6042882,35.2850614',
+ '32.6121742,35.2948359',
+ '32.620731,35.309264',
+ '32.6321672,35.3220304'
+]

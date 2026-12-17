@@ -12,9 +12,16 @@ function buttons(selector,labels,action){
   return btn
  })
 }
-let ultimate=false, runScore=0, record=0
+let afula=false, ultimate=false, runScore=0, record=0
 try{
  board=JSON.parse(localStorage.pinBoard||'[]')
+ // Convert five-turn records from the original 25,000-point scale once.
+ for(const p of board){
+  if(p.afulaBest!=null && !p.afulaMax){
+   p.afulaBest=Math.round(p.afulaBest*10000/25000)
+   p.afulaMax=10000
+  }
+ }
  $('#player').value=localStorage.lastPlayer||''
 }catch{}
 function total(scores){return Object.values(scores).reduce((a,b)=>a+b,0)}
@@ -43,21 +50,25 @@ function leaderboard(){
  body.replaceChildren()
  for(const p of [...board].sort((a,b)=>total(b.scores)-total(a.scores)||b.record-a.record)){
  const row=body.insertRow()
- for(const value of [p.name,total(p.scores),p.record])row.insertCell().textContent=value
+ for(const value of [p.name,total(p.scores),p.record,p.afulaBest??'—'])row.insertCell().textContent=value
  }
  if(!board.length)body.insertRow().insertCell().textContent='No scores yet'
 }
 function menu(result){
+ $('#atlas').close()
+ document.body.classList.remove('playing')
+ afula=false
  profile();leaderboard()
+ $('#cityBest').textContent='BEST '+(player.afulaBest||0).toLocaleString()+' / 10,000'
  $('main').hidden=true
  $('article').querySelector('iframe')?.remove()
  $('#menu').hidden=false
  window.scrollTo(0,0)
- $('#menu h2').textContent=result||'Choose your difficulty'
- $('#record').textContent='BEST '+record+'/25000'
+ $('#menu h2').textContent=result||'Choose your challenge'
+ $('#record').textContent='BEST '+record.toLocaleString()+' / 25,000'
  const colors=['#cdfb69','#68e9df','#ffcb70','#ff9473','#d9a4ff']
  buttons('#modes',tiers.map((name,t)=>{
-  return '<i style="--tone:'+colors[t]+'">'+ '◆'.repeat(t+1)+'◇'.repeat(4-t)+'</i>'+name
+  return '<svg viewBox="0 0 50 32" aria-hidden="true" fill="'+colors[t]+'">'+Array.from({length:5},(_,i)=>'<rect x="'+(3+i*9)+'" y="'+(22-i*5)+'" width="6" height="'+(8+i*5)+'" rx="2" opacity="'+(i<=t?1:.16)+'"/>').join('')+'</svg>'+name
  }),t=>{
   if(!ready())return
   ultimate=false
@@ -67,6 +78,19 @@ function menu(result){
  stats()
 }
 $('#back').onclick=()=>menu()
+$('#afula').onclick=()=>{
+ if(!ready())return
+ afula=true
+ runScore=0
+ start(0,0)
+}
+function nextAfula(){
+ if(level+1<afulaStops.length)return start(0,level+1)
+ player.afulaMax=10000
+ player.afulaBest=Math.max(player.afulaBest||0,runScore)
+ save()
+ menu('Afula · '+runScore.toLocaleString()+' / 10,000')
+}
 $('#ultimate').onclick=()=>{
  if(!ready())return
  ultimate=true
@@ -80,6 +104,14 @@ function turn(t){
  menu('Ultimate Turns · '+runScore+'/25000')
 }
 function stats(){
+ $('#cityRules').hidden=!afula
+ $('#worldRules').hidden=afula
+ if(afula){
+  $('#status').textContent=player.name+' · Afula · Turn '+(level+1)+' of '+afulaStops.length
+  $('#score').textContent='★ '+runScore.toLocaleString()+' PTS'
+  $('#progress').textContent='AFULA · עפולה'
+  return
+ }
  $('#status').textContent=player.name+' · '+tiers[tier]+' · Turn '+(ultimate?tier+1:level+1)
  $('#score').textContent='★ '+(ultimate?runScore:total(best)).toLocaleString()+' PTS'
  $('#progress').textContent=ultimate?'ULTIMATE TURNS':'WORLD TOUR'
@@ -106,7 +138,7 @@ function panorama(){
  frame.allowFullscreen=true
  frame.referrerPolicy='strict-origin-when-cross-origin'
  frame.src='https://www.google.com/maps/embed/v1/streetview?'+new URLSearchParams({
-  key:mapsKey,location:places[tier][level][1],source:'outdoor',radius:500
+  key:mapsKey,location:afula?afulaStops[level]:places[tier][level][1],source:'outdoor',radius:500
  })
  box.append(frame)
 }
@@ -125,10 +157,13 @@ function configure(key){
 $('form').onsubmit=e=>{e.preventDefault();configure($('form input').value.trim())}
 $('#forget').onclick=()=>configure('')
 function start(t,l){
+ $('#atlas').close()
+ $('#openMap').textContent='Drop a pin ↗'
+ document.body.classList.add('playing')
  $('#menu').hidden=true
  $('main').hidden=false
  tier=t;level=l;done=false;
- const id=t*12+l,[city,coords,country]=places[t][l]
+ const id=t*12+l,[city,coords,country]=afula?['Afula',afulaStops[l],'Israel']:places[t][l]
  stats()
  panorama()
 
@@ -138,15 +173,28 @@ function start(t,l){
  window.scrollTo(0,0)
 }
 const bands=[[1,5000],[10,4800],[100,4000],[500,3000],[2000,1500],[5000,500],[20000,0]]
-function scoreFor(km){
- if(km<=1)return 5000
- for(let i=1;i<bands.length;i++){
- const [end,low]=bands[i], [start,high]=bands[i-1]
+const cityBands=[[0.025,2000],[0.1,1800],[0.25,1500],[0.5,1100],[1,700],[2,300],[5,0]]
+function scoreFor(km,scale=bands){
+ if(km<=scale[0][0])return scale[0][1]
+ for(let i=1;i<scale.length;i++){
+ const [end,low]=scale[i], [start,high]=scale[i-1]
  if(km<=end)return Math.floor(high-(high-low)*(km-start)/(end-start))
  }
  return 0
 }
 let map, marks
+const atlas=$('#atlas')
+$('#closeMap').onclick=()=>atlas.close()
+$('#openMap').onclick=()=>{
+ atlas.showModal()
+ map.invalidateSize({animate:false})
+ if(!marks.getLayers().length)resetMap()
+}
+function resetMap(){
+ map.stop()
+ if(afula)map.fitBounds([[32.596,35.274],[32.64,35.333]],{padding:[12,12],animate:false})
+ else map.setView([16,0],1,{animate:false})
+}
 function prepareMap(id,city,country,coords){
  if(!map){
  map=L.map('map',{worldCopyJump:true,minZoom:1,maxZoom:19})
@@ -155,8 +203,7 @@ function prepareMap(id,city,country,coords){
  }).addTo(map)
  marks=L.layerGroup().addTo(map)
  }
- map.invalidateSize()
- map.setView([16,0],1,{animate:false})
+ $('#atlas details').open=false
  marks.clearLayers()
  map.off('click')
  const submit=$('#submit'),msg=$('#msg')
@@ -172,29 +219,36 @@ function prepareMap(id,city,country,coords){
  marks.clearLayers()
  guess=e.latlng
  pin(guess,'guess')
+ $('#openMap').textContent='Review pin ↗'
  submit.disabled=false
  msg.textContent='Tap again to move your pin.'
  })
  submit.onclick=()=>{
  if(done||!guess)return
  done=true
+ $('#openMap').textContent='View result ↗'
  const [lat,lng]=coords.split(',').map(Number)
  const target=L.latLng(lat,lng+360*Math.round((guess.lng-lng)/360))
  const km=guess.distanceTo(target)/1000
- const points=scoreFor(km)
+ const points=scoreFor(km,afula?cityBands:bands)
  pin(target,'actual').bindTooltip(city,{permanent:true,direction:'top',offset:[0,-32]})
  L.polyline([guess,target],{color:'#33246e',dashArray:'6 7',weight:3}).addTo(marks)
  map.fitBounds([guess,target],{padding:[55,65],maxZoom:17})
- if(ultimate)runScore+=points
+ if(ultimate||afula)runScore+=points
  else{
  best[id]=Math.max(best[id]||0,points)
  save()
  }
  stats()
- const distance=km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km'
- msg.textContent=city+', '+country+' · '+distance+' away · '+points+' / 5,000 pts'
+ const distance=afula||km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km'
+ msg.textContent=city+', '+country+' · '+distance+' away · '+points+' / '+(afula?'2,000':'5,000')+' pts'
  submit.hidden=true
  $('#next').hidden=false
+ if(afula){
+  $('#next').textContent=level===afulaStops.length-1?'See results →':'Next turn →'
+  $('#next').onclick=nextAfula
+  return
+ }
  $('#next').textContent=ultimate?(tier===4?'See results →':'Next turn →'):(level===11?'Menu':'Next turn →')
  $('#next').onclick=()=>ultimate?turn(tier+1):level===11?menu():start(tier,level+1)
  }
