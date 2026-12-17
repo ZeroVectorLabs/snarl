@@ -18,6 +18,7 @@ function button(label,action,parent=view){
 }
 function exit(){button('Leave room',()=>location.replace(location.pathname))}
 function fail(reason){
+  view.classList.remove('task')
   clearTimeout(timeout)
   peer?.destroy()
   show('<h2>'+reason+'</h2>')
@@ -25,6 +26,12 @@ function fail(reason){
 }
 const randomCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')
 function connect(name){
+  document.body.classList.remove('joining')
+  if(name){
+    document.body.classList.add('controller')
+    // Optional enhancement. Some browsers require fullscreen or lack lock().
+    try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}
+  }
   show('<h2>Connecting…</h2>')
   exit()
   timeout=setTimeout(()=>fail('Couldn’t connect. Check the code and network.'),25000)
@@ -162,8 +169,14 @@ function paint(el,paths){
     ctx.strokeStyle=inks[s[0]]
     ctx.lineWidth=s[0]===5?36:10
     ctx.beginPath()
+    if(s.length===3){
+      ctx.arc(s[1],s[2],ctx.lineWidth/2,0,Math.PI*2)
+      ctx.fillStyle=ctx.strokeStyle
+      ctx.fill()
+      continue
+    }
     ctx.moveTo(s[1],s[2])
-    for(let i=1;i<s.length;i+=2)ctx.lineTo(s[i],s[i+1])
+    for(let i=3;i<s.length;i+=2)ctx.lineTo(s[i],s[i+1])
     ctx.stroke()
   }
 }
@@ -172,6 +185,7 @@ function display(value){
   else paint(canvas(),value)
 }
 function phone(msg,link){
+  view.classList.toggle('task',msg.type==='task')
   if(msg.type!=='task'){
     show('<h2>'+({closed:'Room full or already playing',lobby:'You’re in!',wait:'Sent!',watch:'Time for the reveal!'})[msg.type]+'</h2><p>Look at the shared screen.</p>')
     exit()
@@ -179,21 +193,39 @@ function phone(msg,link){
   }
   const draw=typeof msg.value==='string'
   show('<small>'+clean(msg.label)+'</small><h2>'+(draw?'Draw this without words':'What do you see?')+'</h2>')
-  display(msg.value)
+  const panel=document.createElement('div')
+  panel.className=draw&&msg.value.length>40?'panel long':'panel'
+  if(draw){
+    if(msg.value.length>40)view.querySelector('small').append(' · Draw')
+    display(msg.value)
+  }
+  panel.append(...view.children)
+  view.append(panel)
+  if(!draw)display(msg.value)
   const send=value=>link.send({turn:msg.turn,value})
   if(!draw){
     const input=document.createElement('input')
     input.placeholder='Your description'
     input.maxLength=90
-    view.append(input)
-    button('Send guess',()=>{if(input.value.trim())send(input.value.trim());else input.focus()})
+    input.enterKeyHint='send'
+    const form=document.createElement('form')
+    form.append(input)
+    button('Send guess',null,form)
+    form.onsubmit=e=>{
+      e.preventDefault()
+      if(input.value.trim()){input.blur();send(input.value.trim())}
+      else input.focus()
+    }
+    panel.append(form)
     return
   }
   const el=canvas(), paths=[]
   let ink=0,active=null
   const tools=document.createElement('div')
   tools.id='tools'
-  view.append(tools)
+  const actions=document.createElement('div')
+  actions.className='actions'
+  panel.append(tools,actions)
   inks.forEach((color,i)=>{
     const b=button(i===5?'⌫':'',()=>{
       ink=i
@@ -204,8 +236,8 @@ function phone(msg,link){
     b.ariaLabel=['Black','Red','Gold','Green','Blue','Eraser'][i]
     if(!i)b.className='chosen'
   })
-  button('Undo',()=>{paths.pop();paint(el,paths)})
-  button('Send drawing',()=>{if(valid(paths))send(paths);else statusLine.textContent='Add a drawing first.'})
+  button('Undo',()=>{paths.pop();paint(el,paths)},actions)
+  button('Send drawing',()=>{if(valid(paths))send(paths);else statusLine.textContent='Add a drawing first.'},actions)
   function point(e){
     const r=el.getBoundingClientRect(),s=paths.at(-1)
     if(!s||s.length>=2001)return
@@ -216,15 +248,17 @@ function phone(msg,link){
   el.onpointerdown=e=>{
     if(active!==null)return
     if(paths.length>=300){statusLine.textContent='Stroke limit reached. Undo or send.';return}
+    statusLine.textContent=''
     active=e.pointerId
     el.setPointerCapture(active)
     paths.push([ink])
     point(e)
   }
   el.onpointermove=e=>{if(e.pointerId===active)point(e)}
-  el.onlostpointercapture=()=>{active=null}
+  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===active)active=null}
 }
 show('<img src="card.svg" alt="A cat sketch passed to a puzzled guesser"><h1>Draw &amp; Pass</h1><p>Draw a phrase. Pass it on. Guess what survived.</p><small>3–8 phones + one shared screen</small><form><input placeholder="Room code" maxlength="6" required><input placeholder="Your name" maxlength="18" required><button>Join on phone</button></form>')
+document.body.classList.add('joining')
 const form=view.querySelector('form')
 form.elements[0].value=new URLSearchParams(location.search).get('room')||''
 form.onsubmit=e=>{

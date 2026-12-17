@@ -1,0 +1,87 @@
+/* The host never enters controller mode. Keep the same square drawing
+   coordinates across rotation, old clients and shared-screen reveals. */
+.turn-phone{display:none}
+@media (orientation:portrait){
+  .controller .turn-phone,.joining .turn-phone{
+    display:block;background:#ffbe41;color:#271d3b;padding:7px;font-size:15px
+  }
+  .controller main,.joining main{margin:10px auto}
+  .joining img{max-height:19vh;object-fit:cover}
+  .joining h1{font-size:34px;margin:8px}
+  .joining p{margin:6px}
+}
+.task .panel{min-width:0}
+.task .panel small{font-size:14px}
+.task article{background:#ffbe41;padding:10px}
+.task article h2{margin:0;font-size:clamp(20px,3.3vw,30px)}
+.task canvas{aspect-ratio:1;box-shadow:0 4px #271d3b}
+.task form{display:grid;gap:12px;padding:6px}
+.task input{margin:0;width:100%;min-width:0}
+.task #tools{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px auto}
+.task #tools button{margin:0;min-height:44px;min-width:44px}
+.task .actions{display:flex;gap:10px;justify-content:center;padding:0 4px}
+.task .actions button{margin:0;padding:8px 12px}
+.task .actions button:first-child{background:white}
+.task .actions button:last-child{flex:1}
+.controller #status:not(:empty){background:#fff6df;margin:8px;font-size:15px}
+@media (orientation:landscape){
+  .controller:has(.task) header{display:none}
+  .controller main{width:min(100%,1100px);margin:0 auto}
+  .controller section:not(.task){padding:8vh 12px}
+  .task{
+    --paper:min(calc(100vh - 28px),calc(100vw - 368px),600px);
+    --paper:min(calc(100dvh - 28px),calc(100vw - 368px),600px);
+    display:grid;grid-template-columns:max(160px,var(--paper)) minmax(0,440px);
+    justify-content:center;align-items:center;gap:16px;min-height:100vh;min-height:100dvh;
+    padding:10px 12px 16px
+  }
+  .task canvas{grid-area:1/1;width:100%;margin:0}
+  .task .panel{grid-area:1/2}
+  .task .panel:before{content:"DRAW & PASS";display:block;font-size:14px;font-weight:1000;letter-spacing:2px}
+  .task .panel small{display:inline-block;background:#271d3b;color:white;border-radius:20px;padding:4px 12px;margin:8px 0 0}
+  .task .panel>h2{margin:10px 0;font-size:23px}
+  .task article{margin:10px auto;max-height:30vh;overflow:auto}
+  .controller #status:not(:empty){position:fixed;top:0;left:0;padding:6px;border-radius:8px;pointer-events:none}
+}
+@media (orientation:landscape) and (max-height:450px){
+  .joining header{display:none}
+  .joining main{width:min(96%,860px);margin:0 auto}
+  .joining section{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:center;align-content:center;min-height:100vh;min-height:100dvh}
+  .joining section>*{grid-column:1}
+  .joining img{max-height:32vh;object-fit:cover}
+  .joining h1{font-size:32px;margin:8px 0 0}
+  .joining p,.joining small{margin:4px;font-size:14px}
+  .joining form{grid-column:2;grid-row:1/5}
+  .joining section>button{grid-column:2;grid-row:5;font-size:15px;min-height:42px;padding:6px}
+}
+@media (orientation:landscape) and (max-height:340px){
+  .task .panel:before{display:inline;margin-right:8px;font-size:12px}
+  .task .panel small{margin:0;font-size:12px}
+  .task .panel>h2{font-size:18px;margin:5px 0}
+  .task article{margin:5px auto;padding:6px}
+  .task #tools{margin:12px auto}
+}
+@media (orientation:landscape) and (max-width:620px) and (min-height:300px){
+  .task{--paper:min(calc(100vh - 28px),calc(100vw - 310px))}
+  .task #tools{max-width:180px;gap:10px}
+  .task article{max-height:17vh}
+  .task .actions button{font-size:16px}
+}
+@media (orientation:portrait){
+  .task{display:flex;flex-direction:column}
+  .task .panel{display:contents}
+  .task .panel>h2{margin:4px;font-size:20px}
+  .task small{margin:0}
+  .task article{margin:4px 0;padding:6px}
+  .task canvas{width:min(100%,48vh);margin:10px auto}
+  .task #tools,.task .actions,.task form{order:1}
+  .task #tools{gap:6px;margin:6px auto 14px}
+  .task #tools button{min-width:42px}
+  .controller:has(.task) header{display:none}
+  .controller .turn-phone{font-size:14px;padding:5px}
+}
+@media (orientation:landscape) and (max-height:450px){
+  .task .long article h2{font-size:17px;line-height:1.1}
+  .task .long article{max-height:28vh;padding:5px}
+  .task .long>h2{display:none}
+}
