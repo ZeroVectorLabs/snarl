@@ -1,5 +1,6 @@
 const names=['RON','DEKEL','SHNITZ','TOMER','SEFI','AGRO','ADDIR','LAHAV','AVI'],moves=['PACK RUSH','GOLD STRIKE','PIPE HAZE','RED SHIFT','SEFI FLASH','OVERDRIVE','CRANE KICK','LOTUS BURST','BEAR BREAKER'],colors=['#ffe985','#ffba20','#84ff66','#ff413a','#cdfaff','#3dabff','#ff8350','#eaa1ff','#ffa813'],files=['03-Ron-and-dog','05','06','02','04','07','08','09','13-Bear'].map(n=>'roster/'+n+'.webp').concat(['art0.webp','art1.webp','art2.webp','duo.webp','Afula-Kombat.webp'],['01-Yad-LaBanim','02-Arlozorov','03-Station-Park','04-Water-Tower','05-HaEmek-Park','06-Stadium','07-Beit-Shalom'].map(x=>'stages/'+x+'.webp'))
 files.push('motion0.webp','motion1.webp','motion2.webp')
+files.push('stages/08-Skyline.png')
 let freeze=0,c,img,P,t,stage,shots,fx,over,msg,until,sound=()=>{},winner
 const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},dot=(x,y,r,col,b=r)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,b,0,0,7);c.fill()},label=(s,x,y,size,col='#fff',align='center')=>{c.textAlign=align;c.font='italic bold '+size+'px Impact, sans-serif';c.lineWidth=size*.14;c.strokeStyle='#101129';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
 let ring=false
@@ -389,7 +390,8 @@ if(cast&&!ring){
 const shake=fx.find(f=>f.heavy&&f.n>=6)
 if(shake)c.translate((shake.n%2?1:-1)*(shake.n-5),-2)
 const shift=Math.max(-160,Math.min(160,(P[0].x+P[1].x-1280)*.12))
-c.drawImage(img[14+stage],-260-shift,-12,1820,740)
+if(stage===7)c.drawImage(img[24],-18-shift*.08,-10,1316,740)
+else c.drawImage(img[14+stage],-260-shift,-12,1820,740)
 box(0,0,1280,720,'#19163443')
 const shade=c.createLinearGradient(0,0,0,720)
 shade.addColorStop(0,'#090a20bd');shade.addColorStop(.23,'#16132a0a');shade.addColorStop(.74,'#281c3200');shade.addColorStop(1,'#1709217a')

@@ -4,7 +4,7 @@
 </style><main><canvas id="arena" width="1280" height="720"></canvas>
 <nav><button id="classic" class="on" onclick="rules(false)">Classic 1v1</button><button id="battle" onclick="rules(true)">Platform Battle</button><a style="color:#ffd355;padding:9px" href="../#games">← All games</a><button id="go">Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button></nav>
 <footer><span id="controls"></span><br>As Dekel against Ron, collect three biscuits and press special to call the dog. &nbsp; Esc pauses.</footer></main>
-<script src="engine.js?v=hd4"></script><script>
+<script src="engine.js?v=sky5"></script><script>
 const screenEl=document.querySelector('canvas'),keys=new Set(),places=['YAD LABANIM','ARLOZOROV','STATION PARK','WATER TOWER','HAEMEK PARK','STADIUM','BEIT SHALOM']
 let page=-1,solo=true,picks=[],paused=false,audioCtx,bot='',last=0,acc=0
 c=screenEl.getContext('2d')
@@ -39,17 +39,18 @@ go.hidden=true;page=1;paused=false;picks=[];pauseBtn.textContent='Pause';show()
 function show(){
 box(0,0,1280,720,'#10112b');let stagePick=picks.length===2
 label(stagePick?'SELECT STAGE':picks.length?(solo?'CHOOSE RIVAL':'PLAYER 2'):'PLAYER 1',640,68,50,'#ffd355')
-for(let i=0;i<(stagePick?7:9);i++){
+for(let i=0;i<(stagePick?(ring?8:7):9);i++){
 let x=15+i%3*420,y=95+Math.floor(i/3)*205
 c.save();c.beginPath();c.rect(x,y,403,193);c.clip()
-if(stagePick)c.drawImage(img[14+i],x,y,403,193)
+const arenaId=ring?(i+7)%8:i
+if(stagePick)c.drawImage(img[arenaId===7?24:14+arenaId],x,y,403,193)
 else{box(x,y,403,193,picks[0]===i?'#553149':'#272743');box(x,y,6,193,colors[i]);c.drawImage(img[i],x-14,y,226,339);label(moves[i],x+288,y+126,21,colors[i])}
-label((i+1)+'  '+(stagePick?places[i]:names[i]),x+(stagePick?202:282),y+(stagePick?162:90),34);c.restore()}
+label((i+1)+'  '+(stagePick?(arenaId===7?'AFULA SKYLINE':places[arenaId]):names[i]),x+(stagePick?202:282),y+(stagePick?162:90),34);c.restore()}
 
 }
 function choose(i){
-if(page!==1||i<0||i>=(picks.length===2?7:9))return
-if(picks.length===2){stage=i;fight()}else{picks.push(i);show()}
+if(page!==1||i<0||i>=(picks.length===2?(ring?8:7):9))return
+if(picks.length===2){stage=ring?(i+7)%8:i;fight()}else{picks.push(i);show()}
 }
 function fight(){document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=true;page=2;paused=false;bot='';keys.clear();start(...picks,stage);pauseBtn.textContent='Pause'}
 function begin(){audioCtx??=new AudioContext();audioCtx.resume();if(page===0)select();else if(page===2&&over)fight()}
