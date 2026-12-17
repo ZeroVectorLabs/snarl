@@ -126,17 +126,30 @@ function resolveRescues(units,shooter,enabled){
  }
  return revived
 }
-function plan(units,rescue=false){
+function plan(units,rescue=false,difficulty='Medium'){
+ const hard=difficulty==='Hard'
+ const offsets=hard?[0,.062,-.062,.14,-.14]:[0,.062,-.062]
+ const powers=hard?[.48,.65,.76,.85]:[.65,.85]
+ const shooters=units.filter(p=>p.team&&p.alive)
+ const targets=units.filter(p=>!p.team&&p.alive)
+ if(difficulty==='Easy'){
+  const pick=list=>list[Math.floor(Math.random()*list.length)]
+  const p=pick(shooters),t=pick(targets)
+  const angle=Math.atan2(t.y-p.y,t.x-p.x)+(Math.random()-.5)*.28
+  const power=FULL_POWER*(.48+Math.random()*.22)
+  return {id:p.id,x:Math.cos(angle)*power,y:Math.sin(angle)*power}
+ }
  let best=-Infinity,choice
- for(const p of units.filter(p=>p.team&&p.alive))for(const t of units.filter(p=>!p.team&&p.alive)){
+ for(const p of shooters)for(const t of targets){
   const angle=Math.atan2(t.y-p.y,t.x-p.x)
-  for(const offset of [0,.062,-.062])for(const power of [FULL_POWER*.65,FULL_POWER*.85]){
+  for(const offset of offsets)for(const strength of powers){
+   const power=FULL_POWER*strength
    let x=Math.cos(angle+offset)*power,y=Math.sin(angle+offset)*power
    const test=units.map(s=>({...s}))
    launch(test[p.id],x,y)
    for(let k=0;k<240&&tick(test);k++);
    resolveRescues(test,test[p.id],rescue)
-   const score=test.reduce((n,s)=>n+(s.team?1:-1)*(s.alive?100-Math.hypot(s.x-480,s.y-300)/26:0),0)+Math.random()*10
+   const score=test.reduce((n,s)=>n+(s.team?1:-1)*(s.alive?100-Math.hypot(s.x-480,s.y-300)/26:0),0)+Math.random()*(hard?1:10)
    if(score>best){best=score;choice={id:p.id,x,y}}
   }
  }

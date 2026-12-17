@@ -187,7 +187,7 @@ function rescueMarker(p,n,time){
  if(portrait)g.rotate(-Math.PI/2)
  g.translate(p.r*.68,-p.r*.68+Math.sin(time/210)*2)
  oval(0,2,20,20,'#123455')
- oval(0,0,18,18,'#ff493c','#fff',2)
+ oval(0,0,18,18,p.team?'#ee3769':'#ffad00','#fff',2)
  for(let i=0;i<4;i++)arc(0,0,15,i*1.571-.3,i*1.571+.3,'white',6)
  oval(0,0,11,11,'#113659')
  g.font='900 17px Arial';g.fillStyle='white';g.textAlign='center';g.fillText(n,0,6)
@@ -249,7 +249,7 @@ function frame(time){
  animal({...p,r:p.r*(1+jump*.24)},time)
  g.restore()
  }
- if(rescue)for(const p of units)if(p.alive&&p.team!==(mode==='local'?side:me)){
+ if(rescue)for(const p of units)if(p.alive){
   const n=units.filter(q=>q.heldBy===p.id).length
   if(n)rescueMarker(p,n,time)
  }

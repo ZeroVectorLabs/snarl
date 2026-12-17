@@ -1,4 +1,5 @@
 const popup=$('popup'),teams=['Sunshine','Coral']
+let difficulty='Medium'
 let mode='solo',side=0,units,aim,moving,over,turn,me=0,sound=true,audio,peer,conn,timeout,cpuTimer,simTimer,pending
 let layoutSeed,rescue=true,preference=true
 function tone(freq){
@@ -16,11 +17,13 @@ function count(t){return units.filter(p=>p.team===t&&p.alive).length}
 function mine(){return mode==='local'||side===me}
 function label(t){return mode==='local'?teams[t]:t===me?'Your':mode==='solo'?'CPU':'Rival'}
 function drawUI(){
+ $('solo').textContent=mode==='solo'?'Solo ▾':'Solo'
+ $('seals').title=mode==='solo'?'CPU difficulty: '+difficulty:''
  $('rescue').setAttribute('aria-pressed',rescue)
  $('rescue').textContent='Rescue '+(rescue?'on':'off')
 
  $('penguins').textContent='Sunshine · '+count(0)
- $('seals').textContent='Coral · '+count(1)
+ $('seals').textContent=(mode==='solo'?difficulty:'Coral')+' · '+count(1)
  $('turn').textContent=over?'Finished':moving?'Sliding…':label(side)+(mode==='local'?' to shoot':side===me?' turn':'’s turn')
  $('message').textContent=over?'Choose restart to play again':moving?'Making waves!':mine()?'Pull back a '+(side?'pink':'yellow')+' float and release!':mode==='solo'?'Coral is lining up a shot…':'Waiting for your friend…'
  for(let name of ['solo','local','online'])$(name).classList.toggle('active',mode===name)
@@ -59,7 +62,7 @@ function settle(shooter){
  dialog(count(0)===count(1)?'Draw!':teams[winner]+' win!', '<p>'+count(0)+' yellow and '+count(1)+' pink floats remain.</p>',btn('View pool',()=>popup.close()),btn(mode==='online'?'New room':'Play again',()=>mode==='online'?lobby():start(mode),true))
  }else if(mode==='solo'&&side){
  cpuTimer=setTimeout(()=>{
-  aim=plan(units,rescue)
+  aim=plan(units,rescue,difficulty)
   $('message').textContent='CPU · '+species[aim.id%8]+' · '+powerPercent(aim.x,aim.y)+'% power'
   cpuTimer=setTimeout(()=>fire(aim),680)
  },550)
@@ -132,14 +135,18 @@ function change(fn){
  if(over||(!moving&&!turn&&mode!=='online'))return fn()
  dialog('Leave match?','<p>This ends the current game.</p>',back(),btn('Continue',fn,true))
 }
-const rescueInfo='<p>Knock out a float marked with a life ring to bring back every teammate it eliminated. The number shows how many will return. If a marked float falls in on its own, its captives also return.</p>'
+const rescueInfo='<p>Life rings count captives on both teams. Knock out an opposing float marked with a life ring to bring back every teammate it eliminated. The number shows how many will return. If a marked float falls in on its own, its captives also return.</p>'
 $('rescue').onclick=()=>{
  const toggle=()=>{preference=!rescue;start(mode)}
  if(mode==='online')return dialog('Rescue '+(rescue?'on':'off'),rescueInfo+'<p>The host sets this rule before creating the room.</p>',back())
  if(!over&&(moving||turn))return dialog('Change the rules?',rescueInfo+'<p>This starts a new match.</p>',back(),btn('Turn rescue '+(rescue?'off':'on'),toggle,true))
  toggle()
 }
-$('solo').onclick=()=>change(()=>start())
+$('solo').onclick=()=>change(()=>dialog('Solo difficulty','<p>Choose a level to start a new match.</p>',
+ ...['Easy','Medium','Hard'].map(level=>btn(level,()=>{
+  difficulty=level
+  start()
+ },level===difficulty)),back()))
 $('local').onclick=()=>change(()=>start('local'))
 $('online').onclick=()=>change(lobby)
 $('reset').onclick=()=>change(()=>mode==='online'?lobby():start(mode))

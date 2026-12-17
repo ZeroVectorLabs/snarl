@@ -6,6 +6,7 @@ const marks=[
 'M15 14A6.5 6.5 0 1 1 8 9L11 7L16 11Z M14 8Q14 3 19 5 M19 2V8 M16 5H22',
 'M7 8C7 1 18 1 17 8C17 12 12 11 12 15 M12 19V20']
 const names=['Rock','Paper','Scissors','Flag','Trap','Unknown'],teams=['Ninja','Samurai'],modal=$('modal')
+let difficulty='Medium'
 let duel,board,me,phase,turn,selected,peer,link,timer,roomTimer,muted=false,audio,round,remoteReady
 function beep(freq=520){
  if(muted)return
@@ -45,13 +46,13 @@ function render(msg,hit){
  for(const side of [0,1]){
  let panel=$(side?'right':'left'),n=board.filter(p=>p?.team===side).length
  panel.style.color=side?'var(--b)':'var(--a)'
- panel.innerHTML=teams[side].toUpperCase()+'<small>'+(side===me?'YOU':link?'RIVAL':'CPU')+' · '+n+'/14</small><div class="count">'+Array.from({length:14},(_,i)=>'<b class="'+(i<n?'':'dim')+'"></b>').join('')+'</div>'
+ panel.innerHTML=teams[side].toUpperCase()+'<small>'+(side===me?'YOU':link?'RIVAL':'CPU · '+difficulty)+' · '+n+'/14</small><div class="count">'+Array.from({length:14},(_,i)=>'<b class="'+(i<n?'':'dim')+'"></b>').join('')+'</div>'
 
  }
  note(msg||(setup?(selected===null?'Tap any unit to choose its gear':'Choose another piece to swap with '+names[board[selected].t]):phase==='waiting'?'Waiting for your friend to ready up…':turn===me?'Your turn · '+(selected===null?'Select a fighter':names[board[selected].t]+' selected'):'Opponent’s turn…'))
  let a=$('actions');a.replaceChildren()
  if(setup){
- a.append(button('Random',()=>{board.splice(28,14,...army(me));selected=null;beep();render()}),button(link?'Ready':'Play CPU',start,'primary'))
+ a.append(button('Random',()=>{board.splice(28,14,...army(me));selected=null;beep();render()}),button(link?'Ready':'Play CPU',link?start:chooseDifficulty,'primary'))
  if(!link)a.append(button('Online',lobby,'online'))
  }
  statusPanel()
@@ -82,6 +83,14 @@ function choose(i){
  if(board[i].t>2)return note(names[board[i].t]+' stays in place')
  selected=selected===i?null:i;beep();render()
  }}
+}
+function chooseDifficulty(){
+ pop('CPU difficulty','<p>Choose your opponent’s skill level.</p>',
+  ...['Easy','Medium','Hard'].map(level=>button(level,()=>{
+   difficulty=level
+   modal.close()
+   start()
+  },level===difficulty?'primary':'')),closeBtn())
 }
 function start(){
  beep(850);selected=null
@@ -142,6 +151,18 @@ function move(i,j){
  if(b)battle(a,b,msg)
  if(!link&&turn!==me){
  const score=([i,j])=>{
+ if(difficulty==='Easy')return Math.random()+(board[j] ? .25 : 0)
+ if(difficulty==='Hard'){
+  const fighter=board[i],target=board[j]
+  let value=Math.random()+Math.floor(j/7)-Math.floor(i/7)
+  if(target)value+=target.seen?outcome(fighter.t,target.t)*16:5
+  // Evaluate the next exchange using only revealed opponents.
+  board.forEach((enemy,k)=>{
+   if(enemy?.team!==me||!adjacent(j,k))return
+   value+=enemy.seen?outcome(fighter.t,enemy.t)*4:-.6
+  })
+  return value
+ }
  let p=board[j],v=Math.random()*4+Math.floor(j/7)-Math.floor(i/7)
  if(p)v+=p.seen?outcome(board[i].t,p.t)*9:4
  return v}
