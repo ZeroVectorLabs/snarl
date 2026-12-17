@@ -12,7 +12,9 @@ Source for the static site served at [levi69.org](https://levi69.org) via GitHub
 - `shadow-clash/` – Shadow Clash, imported from ZeroVectorLabs/shadow-clash (7955c0d)
 - `splash-safari/` – Splash Safari, imported from ZeroVectorLabs/floe-fling (03c6f56)
 
-Both games are self-contained copies. To update one, sync its runtime assets and preserve the site icon, help menu link and card artwork.
+- `afula-kombat/` – Afula Kombat, local arcade fighter
+
+All games are self-contained copies. To update one, sync its runtime assets and preserve the site icon, help menu link and card artwork.
 
 ## Deployment
 

@@ -1,0 +1,69 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../logo.svg"><title>Afula Kombat</title>
+<style>
+*{box-sizing:border-box}body{background:#080917;color:white;font:16px system-ui;margin:0;text-align:center}main{margin:auto;width:min(100%,1260px,148vh)}canvas{width:100%;display:block;cursor:pointer}button{background:#222443;border:1px solid #555577;color:white;font:bold 16px system-ui;padding:9px 15px;cursor:pointer;border-radius:5px}button:hover,button.on{color:#101025;background:#ffd355}nav{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:10px}footer{font-size:14px;color:#c4c6e5;padding:6px}b{color:#ffd355}
+</style><main><canvas id="arena" width="1280" height="720"></canvas>
+<nav><a style="color:#ffd355;padding:9px" href="../#games">← All games</a><button id="go">Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button></nav>
+<footer><b>P1</b> A D move · W jump · S guard · F punch · G kick · H special &nbsp; <b>P2</b> ← → move · ↑ jump · ↓ guard · J punch · K kick · L special<br>As Dekel against Ron, collect three biscuits and press special to call the dog. &nbsp; Esc pauses.</footer></main>
+<script src="engine.js"></script><script>
+const screenEl=document.querySelector('canvas'),keys=new Set(),places=['YAD LABANIM','ARLOZOROV','STATION PARK','WATER TOWER','HAEMEK PARK','STADIUM','BEIT SHALOM']
+let page=-1,solo=true,picks=[],paused=false,audioCtx,bot='',last=0,acc=0
+c=screenEl.getContext('2d')
+sound=kind=>{if(!audioCtx)return;let o=audioCtx.createOscillator(),g=audioCtx.createGain(),s=audioCtx.currentTime;o.type='triangle';o.frequency.value=kind==='hit'?175:kind==='coin'?810:410;o.frequency.exponentialRampToValueAtTime(kind==='coin'?1400:40,s+.15);g.gain.setValueAtTime(.25,s);g.gain.exponentialRampToValueAtTime(.001,s+.2);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(s+.21)}
+Promise.all(files.map(f=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(f);im.src=f}))).then(v=>{img=v;page=0;c.drawImage(img[13],0,0,1280,720);go.textContent='Press Start'}).catch(f=>go.textContent='Missing '+f)
+function select(){
+if(!img)return
+page=1;paused=false;picks=[];pauseBtn.textContent='Pause';show()
+}
+function show(){
+box(0,0,1280,720,'#10112b');let stagePick=picks.length===2
+label(stagePick?'SELECT STAGE':picks.length?(solo?'CHOOSE RIVAL':'PLAYER 2'):'PLAYER 1',640,68,50,'#ffd355')
+for(let i=0;i<(stagePick?7:9);i++){
+let x=15+i%3*420,y=95+Math.floor(i/3)*205
+c.save();c.beginPath();c.rect(x,y,403,193);c.clip()
+if(stagePick)c.drawImage(img[14+i],x,y,403,193)
+else{box(x,y,403,193,picks[0]===i?'#553149':'#272743');box(x,y,6,193,colors[i]);c.drawImage(img[i],x-14,y,226,339);label(moves[i],x+288,y+126,21,colors[i])}
+label((i+1)+'  '+(stagePick?places[i]:names[i]),x+(stagePick?202:282),y+(stagePick?162:90),34);c.restore()}
+go.textContent='Pick by click or number'
+}
+function choose(i){
+if(page!==1||i<0||i>=(picks.length===2?7:9))return
+if(picks.length===2){stage=i;fight()}else{picks.push(i);show()}
+}
+function fight(){page=2;paused=false;bot='';keys.clear();start(...picks,stage);go.textContent='Rematch';pauseBtn.textContent='Pause'}
+function begin(){audioCtx??=new AudioContext();audioCtx.resume();if(page===0)select();else if(page===2)fight()}
+go.onclick=begin;menu.onclick=select;mode.onclick=()=>{solo=!solo;mode.textContent=solo?'VS CPU':'2 PLAYERS';mode.classList.toggle('on',!solo)}
+pauseBtn.onclick=()=>{if(page===2&&!over){paused=!paused;pauseBtn.textContent=paused?'Resume':'Pause'}}
+screenEl.onclick=e=>{if(page===0||over&&page===2)return begin();if(page===1){let r=screenEl.getBoundingClientRect(),x=(e.clientX-r.left)*1280/r.width-15,y=(e.clientY-r.top)*720/r.height-95;if(x>=0&&y>=0&&x%420<403&&y%205<193)choose(Math.floor(x/420)+3*Math.floor(y/205))}}
+onkeydown=e=>{if(e.code.startsWith('Arrow'))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.code==='Enter')begin();if(e.code==='Escape')pauseBtn.click();if(/^Digit/.test(e.code))choose(Number(e.key)-1)}
+onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();if(page===2&&!paused)pauseBtn.click()}
+const read=list=>list.map((s,j)=>keys.has(s)?'lrjbpks'[j]:'').join('')
+function cpuInput(){
+const cpu=P[1],gap=cpu.x-P[0].x
+if(!t){cpu.attackAt=90;cpu.specialAt=300;bot=''}
+if(t<45||cpu.st||cpu.cd)return ''
+if(t%18)return bot
+const roll=Math.random()
+if(t>=cpu.attackAt&&!P[0].st){
+  let attack=''
+  if(t>=cpu.specialAt&&cpu.e>=60&&!cpu.lock&&roll<.12){
+    attack='s'
+    cpu.specialAt=t+420
+  }else if(gap<275&&roll<.54)attack=gap<235&&roll<.35?'p':'k'
+  if(attack){
+    cpu.attackAt=t+78+Math.floor(Math.random()*30)
+    bot=''
+    return attack
+  }
+}
+bot=gap>275?(roll<.62?'l':''):roll<.17?'b':roll<.29?'r':''
+return bot
+}
+function loop(now){
+acc+=Math.min(70,now-last);last=now
+while(acc>=1000/60){acc-=1000/60
+if(page!==2||paused||over)continue
+step([read(['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH']),solo?cpuInput():read(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL'])])}
+if(page===2){arcade();if(paused){box(0,0,1280,720,'#090b2288');label('PAUSED',640,380,78)}}
+requestAnimationFrame(loop)}
+requestAnimationFrame(loop)
+</script>
