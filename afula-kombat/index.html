@@ -1,10 +1,10 @@
 <!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../logo.svg"><title>Afula Kombat</title>
 <style>
-*{box-sizing:border-box}body{background:#080917;color:white;font:16px system-ui;margin:0;text-align:center}main{margin:auto;width:min(100%,1260px,148vh)}canvas{width:100%;display:block;cursor:pointer}button{background:#222443;border:1px solid #555577;color:white;font:bold 16px system-ui;padding:9px 15px;cursor:pointer;border-radius:5px}button:hover,button.on{color:#101025;background:#ffd355}nav{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:10px}footer{font-size:14px;color:#c4c6e5;padding:6px}b{color:#ffd355}
+*{box-sizing:border-box}body{background:#080917;color:white;font:16px system-ui;margin:0;text-align:center}main{margin:auto;width:min(100%,1260px,148vh)}canvas{width:100%;display:block;cursor:pointer}button{background:#222443;border:1px solid #555577;color:white;font:bold 16px system-ui;padding:9px 15px;cursor:pointer;border-radius:5px}button:disabled{cursor:default}button:enabled:hover,button.on{color:#101025;background:#ffd355}nav{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:10px}footer{font-size:14px;color:#c4c6e5;padding:6px}b{color:#ffd355}
 </style><main><canvas id="arena" width="1280" height="720"></canvas>
-<nav><a style="color:#ffd355;padding:9px" href="../#games">← All games</a><button id="go">Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button></nav>
+<nav><button id="classic" class="on" onclick="rules(false)">Classic 1v1</button><button id="battle" onclick="rules(true)">Platform Battle</button><a style="color:#ffd355;padding:9px" href="../#games">← All games</a><button id="go">Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button></nav>
 <footer><span id="controls"></span><br>As Dekel against Ron, collect three biscuits and press special to call the dog. &nbsp; Esc pauses.</footer></main>
-<script src="engine.js?v=spirits2"></script><script>
+<script src="engine.js?v=ring3"></script><script>
 const screenEl=document.querySelector('canvas'),keys=new Set(),places=['YAD LABANIM','ARLOZOROV','STATION PARK','WATER TOWER','HAEMEK PARK','STADIUM','BEIT SHALOM']
 let page=-1,solo=true,picks=[],paused=false,audioCtx,bot='',last=0,acc=0
 c=screenEl.getContext('2d')
@@ -24,8 +24,16 @@ if(kind==='special'||kind==='release'){
 }
 let o=audioCtx.createOscillator(),g=audioCtx.createGain(),s=audioCtx.currentTime;o.type='triangle';o.frequency.value=kind==='hit'?175:kind==='coin'?810:410;o.frequency.exponentialRampToValueAtTime(kind==='coin'?1400:40,s+.15);g.gain.setValueAtTime(.25,s);g.gain.exponentialRampToValueAtTime(.001,s+.2);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(s+.21)}
 Promise.all(files.map(f=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(f);im.src=f}))).then(v=>{img=v;page=0;c.drawImage(img[13],0,0,1280,720);go.textContent='Press Start'}).catch(f=>go.textContent='Missing '+f)
+function rules(value){
+ if((page===2&&!over)||ring===value)return
+ if(page===2)select()
+ ring=value
+ classic.classList.toggle('on',!ring);battle.classList.toggle('on',ring)
+ hints()
+}
 function select(){
 if(!img)return
+document.querySelector('#classic').disabled=document.querySelector('#battle').disabled=false
 go.hidden=true;page=1;paused=false;picks=[];pauseBtn.textContent='Pause';show()
 }
 function show(){
@@ -43,11 +51,12 @@ function choose(i){
 if(page!==1||i<0||i>=(picks.length===2?7:9))return
 if(picks.length===2){stage=i;fight()}else{picks.push(i);show()}
 }
-function fight(){page=2;paused=false;bot='';keys.clear();start(...picks,stage);pauseBtn.textContent='Pause'}
+function fight(){document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=true;page=2;paused=false;bot='';keys.clear();start(...picks,stage);pauseBtn.textContent='Pause'}
 function begin(){audioCtx??=new AudioContext();audioCtx.resume();if(page===0)select();else if(page===2&&over)fight()}
 function hints(){
  const el=document.querySelector('#controls')
  el.textContent=solo?'Move A / D · Jump W · Guard S · Punch J · Kick K · Special L or Space':'P1   A / D move · W jump · S guard · F punch · G kick · H special   |   P2   ← / → move · ↑ jump · ↓ guard · J punch · K kick · L special'
+ if(ring)el.textContent+=' · 3 lives. Higher % launches farther. Double jump to recover. Guard + jump drops through.'
 }
 hints()
 go.onclick=begin;menu.onclick=select;mode.onclick=()=>{solo=!solo;keys.clear();hints();mode.textContent=solo?'VS CPU':'2 PLAYERS';mode.classList.toggle('on',!solo)}
@@ -59,7 +68,14 @@ const p1=['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH']
 const p2=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']
 const read=(list,alt)=>list.map((s,j)=>keys.has(s)||(alt&&keys.has(alt[j]))||(j===6&&list===p1&&keys.has('Space'))?'lrjbpks'[j]:'').join('')
 function cpuInput(){
-const cpu=P[1],gap=cpu.x-P[0].x
+const cpu=P[1],gap=Math.abs(cpu.x-P[0].x)
+if(ring&&!cpu.st){
+ const dir=cpu.x>P[0].x?'l':'r'
+ if(cpu.x<0||cpu.x>1280||cpu.y<0)return (cpu.x<640?'r':'l')+(!cpu.held&&cpu.v<0?'j':'')
+ if(cpu.ground&&cpu.y>P[0].y+170&&t%20===0)return 'bj'
+ if(P[0].y>cpu.y+180&&cpu.ground&&t%30===0)return dir+'j'
+ if(gap>255)return dir
+}
 if(!t){cpu.attackAt=90;cpu.specialAt=300;bot=''}
 if(t<45||cpu.st||cpu.cd)return ''
 if(t%18)return bot
@@ -84,7 +100,7 @@ acc+=Math.min(70,now-last);last=now
 while(acc>=1000/60){acc-=1000/60
 if(page!==2||paused||over)continue
 step([read(p1,solo?p2:null),solo?cpuInput():read(p2)])}
-if(page===2){arcade();if(over)label('ENTER FOR REMATCH',640,460,32);if(paused){box(0,0,1280,720,'#090b2288');label('PAUSED',640,380,78)}}
+if(page===2){arcade();if(over)document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=false;if(over)label('ENTER FOR REMATCH',640,460,32);if(paused){box(0,0,1280,720,'#090b2288');label('PAUSED',640,380,78)}}
 requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
 </script>
