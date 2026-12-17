@@ -1,10 +1,23 @@
 <!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../logo.svg"><title>Afula Kombat</title>
-<style>
-*{box-sizing:border-box}body{background:#080917;color:white;font:16px system-ui;margin:0;text-align:center}main{margin:auto;width:min(100%,1260px,148vh)}canvas{width:100%;display:block;cursor:pointer}button{background:#222443;border:1px solid #555577;color:white;font:bold 16px system-ui;padding:9px 15px;cursor:pointer;border-radius:5px}button:disabled{cursor:default}button:enabled:hover,button.on{color:#101025;background:#ffd355}nav{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:10px}footer{font-size:14px;color:#c4c6e5;padding:6px}b{color:#ffd355}
-</style><main><canvas id="arena" width="1280" height="720"></canvas>
-<nav><button id="classic" class="on" onclick="rules(false)">Classic 1v1</button><button id="battle" onclick="rules(true)">Platform Battle</button><a style="color:#ffd355;padding:9px" href="../#games">← All games</a><button id="go">Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button></nav>
+<style>*{box-sizing:border-box}
+body{background:#070815;margin:0;color:white;font:16px system-ui;display:grid;place-items:center;min-height:100dvh}
+main{width:min(100vw,177.77dvh);position:relative;container-type:inline-size;overflow:hidden}
+canvas{width:100%;display:block;cursor:pointer}
+nav{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:center;align-items:flex-start;gap:1cqw;padding:1cqw}
+button,nav a{display:none;pointer-events:auto;background:linear-gradient(#292540,#0c101e);border:.16cqw solid #edaa46;color:#ffefb1;font:italic 900 1.4cqw system-ui;text-transform:uppercase;padding:.55cqw 1.4cqw;cursor:pointer;box-shadow:0 .3cqw #130918;border-radius:.4cqw;text-decoration:none}
+button:hover,button.on,nav a:hover{color:#1c1127;background:#ffcc4a}
+canvas.pick~nav :is(#classic,#battle,#mode,#home),canvas.play~nav #pauseBtn,canvas.stop~nav :is(#pauseBtn,#menu,#home),canvas.end~nav :is(#menu,#home),canvas.title~nav :is(#go,a){display:block}
+#go{position:absolute;left:40.35%;top:80%;width:26%;height:9%;padding:0;font:900 2.45cqw monospace;letter-spacing:.12em;border-radius:1cqw;border:.25cqw solid #ffcf4b;animation:pulse 1.35s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 2cqw #ffb22d,inset 0 0 1.1cqw #ea681b;color:#fff}}
+nav a{position:absolute;left:1%;top:1%;font-size:1.1cqw}
+canvas.play~nav #pauseBtn{position:absolute;right:1%;bottom:1%;font-size:1.05cqw}
+canvas.stop~nav,canvas.end~nav{padding-top:38%}
+footer{display:none;position:absolute;bottom:1%;left:7%;width:86%;text-align:center;font-size:1.18cqw;color:#ffeab1;background:#100f21ed;padding:.6cqw}
+canvas.stop~footer{display:block}
+</style><main><canvas class="title" id="arena" width="1280" height="720"></canvas>
+<nav><button id="classic" class="on" onclick="rules(false)">Classic 1v1</button><button id="battle" onclick="rules(true)">Platform Battle</button><a href="../#games">← All games</a><button id="go">Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button><button id="home" onclick="keys.clear();paused=false;page=0;screenEl.className='title';go.hidden=false">Title</button></nav>
 <footer><span id="controls"></span><br>As Dekel against Ron, collect three biscuits and press special to call the dog. &nbsp; Esc pauses.</footer></main>
-<script src="engine.js?v=sky5"></script><script>
+<script src="engine.js?v=grove6"></script><script>
 const screenEl=document.querySelector('canvas'),keys=new Set(),places=['YAD LABANIM','ARLOZOROV','STATION PARK','WATER TOWER','HAEMEK PARK','STADIUM','BEIT SHALOM']
 let page=-1,solo=true,picks=[],paused=false,audioCtx,bot='',last=0,acc=0
 c=screenEl.getContext('2d')
@@ -28,15 +41,17 @@ function rules(value){
  if((page===2&&!over)||ring===value)return
  if(page===2)select()
  ring=value
+ if(page===1)show()
  classic.classList.toggle('on',!ring);battle.classList.toggle('on',ring)
  hints()
 }
 function select(){
 if(!img)return
 document.querySelector('#classic').disabled=document.querySelector('#battle').disabled=false
-go.hidden=true;page=1;paused=false;picks=[];pauseBtn.textContent='Pause';show()
+screenEl.className='pick';go.hidden=true;page=1;paused=false;picks=[];pauseBtn.textContent='Pause';show()
 }
 function show(){
+c.save();box(0,0,1280,720,"#10112b");c.translate(0,61);c.scale(1,.91);
 box(0,0,1280,720,'#10112b');let stagePick=picks.length===2
 label(stagePick?'SELECT STAGE':picks.length?(solo?'CHOOSE RIVAL':'PLAYER 2'):'PLAYER 1',640,68,50,'#ffd355')
 for(let i=0;i<(stagePick?(ring?8:7):9);i++){
@@ -46,23 +61,23 @@ const arenaId=ring?(i+7)%8:i
 if(stagePick)c.drawImage(img[arenaId===7?24:14+arenaId],x,y,403,193)
 else{box(x,y,403,193,picks[0]===i?'#553149':'#272743');box(x,y,6,193,colors[i]);c.drawImage(img[i],x-14,y,226,339);label(moves[i],x+288,y+126,21,colors[i])}
 label((i+1)+'  '+(stagePick?(arenaId===7?'AFULA SKYLINE':places[arenaId]):names[i]),x+(stagePick?202:282),y+(stagePick?162:90),34);c.restore()}
-
+c.restore()
 }
 function choose(i){
 if(page!==1||i<0||i>=(picks.length===2?(ring?8:7):9))return
 if(picks.length===2){stage=ring?(i+7)%8:i;fight()}else{picks.push(i);show()}
 }
-function fight(){document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=true;page=2;paused=false;bot='';keys.clear();start(...picks,stage);pauseBtn.textContent='Pause'}
+function fight(){screenEl.className='play';document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=true;page=2;paused=false;bot='';keys.clear();start(...picks,stage);pauseBtn.textContent='Pause'}
 function begin(){audioCtx??=new AudioContext();audioCtx.resume();if(page===0)select();else if(page===2&&over)fight()}
 function hints(){
  const el=document.querySelector('#controls')
  el.textContent=solo?'Move A / D · Jump W · Guard S · Punch J · Kick K · Special L or Space':'P1   A / D move · W jump · S guard · F punch · G kick · H special   |   P2   ← / → move · ↑ jump · ↓ guard · J punch · K kick · L special'
- if(ring)el.textContent+=' · 3 lives. Higher % launches farther. Double jump to recover. Guard + jump drops through.'
+ if(ring)el.textContent+=' · 3 lives. Higher % launches farther. Double jump to recover. Guard + jump drops through. Pick up weapons and punch to swing 3 times.'
 }
 hints()
-go.onclick=begin;menu.onclick=select;mode.onclick=()=>{solo=!solo;keys.clear();hints();mode.textContent=solo?'VS CPU':'2 PLAYERS';mode.classList.toggle('on',!solo)}
+go.onclick=begin;menu.onclick=select;mode.onclick=()=>{solo=!solo;keys.clear();hints();mode.textContent=solo?'VS CPU':'2 PLAYERS';mode.classList.toggle('on',!solo);if(page===1)show()}
 pauseBtn.onclick=()=>{if(page===2&&!over){paused=!paused;pauseBtn.textContent=paused?'Resume':'Pause'}}
-screenEl.onclick=e=>{if(page===0||over&&page===2)return begin();if(page===1){let r=screenEl.getBoundingClientRect(),x=(e.clientX-r.left)*1280/r.width-15,y=(e.clientY-r.top)*720/r.height-95;if(x>=0&&y>=0&&x%420<403&&y%205<193)choose(Math.floor(x/420)+3*Math.floor(y/205))}}
+screenEl.onclick=e=>{if(page===0||over&&page===2)return begin();if(page===1){let r=screenEl.getBoundingClientRect(),x=(e.clientX-r.left)*1280/r.width-15,y=((e.clientY-r.top)*720/r.height-61)/.91-95;if(x>=0&&y>=0&&x%420<403&&y%205<193)choose(Math.floor(x/420)+3*Math.floor(y/205))}}
 onkeydown=e=>{if(e.code.startsWith('Arrow')||e.code==='Enter'||(page===2&&e.code==='Space'))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.code==='Enter')begin();if(e.code==='Escape')pauseBtn.click();if(/^Digit/.test(e.code))choose(Number(e.key)-1)}
 onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();if(page===2&&!paused)pauseBtn.click()}
 const p1=['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH']
@@ -96,12 +111,35 @@ if(t>=cpu.attackAt&&!P[0].st){
 bot=gap>275?(roll<.62?'l':''):roll<.17?'b':roll<.29?'r':''
 return bot
 }
+function titleFrame(ms){
+ const s=ms*.001
+ c.save()
+ c.drawImage(img[13],0,0,1280,720)
+ c.globalCompositeOperation='screen'
+ const sun=c.createRadialGradient(673,49,2,673,49,155)
+ sun.addColorStop(0,'#fff5b1');sun.addColorStop(1,'#ff942500')
+ c.globalAlpha=.4+.24*Math.sin(s*2);box(500,0,350,230,sun)
+ for(let i=0;i<52;i++){
+   const x=(i*197+Math.sin(i+s)*42+1280)%1280,y=730-(i*131+s*(25+i%5*16))%755
+   c.globalAlpha=.5+.38*Math.sin(s*3+i)
+   dot(x,y,1+i%3,'#ffd16b',2+i%5)
+ }
+ for(let i=0;i<5;i++){
+   const x=[474,594,763,807,409][i],y=[160,106,212,174,394][i]
+   const r=Math.pow(Math.max(0,Math.cos(s*2.6+i*4)),12)*20
+   c.globalAlpha=.9
+   stroke([[x-r,y],[x+r,y]],'#ffeec2',3);stroke([[x,y-r],[x,y+r]],'white',3)
+ }
+ c.restore()
+}
 function loop(now){
+if(page===0)titleFrame(now)
+
 acc+=Math.min(70,now-last);last=now
 while(acc>=1000/60){acc-=1000/60
 if(page!==2||paused||over)continue
 step([read(p1,solo?p2:null),solo?cpuInput():read(p2)])}
-if(page===2){arcade();if(over)document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=false;if(over)label('ENTER FOR REMATCH',640,460,32);if(paused){box(0,0,1280,720,'#090b2288');label('PAUSED',640,380,78)}}
+if(page===2){const ui=over?'end':paused?'stop':'play';if(screenEl.className!==ui)screenEl.className=ui;arcade();if(over)document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=false;if(over)label('ENTER FOR REMATCH',640,460,32);if(paused){box(0,0,1280,720,'#090b2288');label('PAUSED',640,380,78)}}
 requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
 </script>
