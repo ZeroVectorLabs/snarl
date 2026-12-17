@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1500 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+<pattern id="deck" patternUnits="userSpaceOnUse" width="134" height="134"><path fill="#f8ce94" d="M0 0H134V134H0Z"/><path fill="#f9d9aa" d="M0 0H67V67H0ZM67 67H134V134H67Z"/><path stroke="#ffebbd" stroke-width="3" fill="none" d="M0 0H134V134H0ZM0 67H134M67 0V134"/></pattern>
+<linearGradient id="green"><stop stop-color="#066e64"/><stop offset="1" stop-color="#71ce53"/></linearGradient>
+<g id="leaf"><path fill="url(#green)" d="M0 0Q130-110 337 6Q227-26 190-15L224 20L160-9L171 25L118 0L134 26L83 10L93 31L40 12Z"/><path fill="#088468" d="M0 0Q134-38 337 6L285 7L256 2L267 16L210-1L219 16L165-3L175 22L124 3L134 21L87 8L99 29L39 14Z"/><path stroke="#a6d94e" fill="none" stroke-width="3" d="M0 0Q130-41 310 1"/></g>
+<g id="palm"><use xlink:href="#leaf" transform="rotate(-12)"/><use xlink:href="#leaf" transform="rotate(18)"/><use xlink:href="#leaf" transform="rotate(49)"/><use xlink:href="#leaf" transform="rotate(77)"/><use xlink:href="#leaf" transform="rotate(107)"/></g>
+<g id="umbrella"><circle cy="18" r="129" fill="#884a4755"/><circle r="126" fill="#ff5f59"/><path fill="#fff8e1" d="M0 0L0-126A126 126 0 0 1 89-89ZM0 0L126 0A126 126 0 0 1 89 89ZM0 0L0 126A126 126 0 0 1-89 89ZM0 0L-126 0A126 126 0 0 1-89-89Z"/><path fill="#922c4333" d="M0 0L89-89A126 126 0 0 1 0 126Z"/><circle r="12" fill="#fff4d4"/></g>
+</defs>
+<rect width="100%" height="100%" fill="url(#deck)"/>
+<g transform="rotate(-12 160 580)"><rect x="37" y="348" width="146" height="366" rx="15" fill="#ffffff"/><path stroke="#18b9bc" stroke-width="120" stroke-dasharray="32" d="M110 363V702"/></g>
+<use xlink:href="#umbrella" x="64" y="344"/><use xlink:href="#umbrella" x="1430" y="670"/>
+<use xlink:href="#palm" x="33" y="22"/><use xlink:href="#palm" transform="translate(1480 60) scale(-1.3 1.3)"/><use xlink:href="#palm" transform="translate(40 988) scale(1.23 -1.23)"/><use xlink:href="#palm" transform="translate(1470 976) scale(-1 -1)"/>
+</svg>
