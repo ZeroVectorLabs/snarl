@@ -200,7 +200,7 @@ function phone(msg,link){
   el.onpointermove=e=>{if(e.pointerId===active)point(e)}
   el.onlostpointercapture=()=>{active=null}
 }
-show('<img src="card.svg" alt="A cat sketch passed to a puzzled guesser"><h1>Ink Relay</h1><p>Draw a phrase. Pass it on. Guess what survived.</p><small>3–8 phones + one shared screen</small><form><input placeholder="Room code" maxlength="6" required><input placeholder="Your name" maxlength="18" required><button>Join on phone</button></form>')
+show('<img src="card.svg" alt="A cat sketch passed to a puzzled guesser"><h1>Draw &amp; Pass</h1><p>Draw a phrase. Pass it on. Guess what survived.</p><small>3–8 phones + one shared screen</small><form><input placeholder="Room code" maxlength="6" required><input placeholder="Your name" maxlength="18" required><button>Join on phone</button></form>')
 const form=view.querySelector('form')
 form.elements[0].value=new URLSearchParams(location.search).get('room')||''
 form.onsubmit=e=>{

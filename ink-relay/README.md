@@ -1,4 +1,4 @@
-# Ink Relay
+# Draw & Pass
 
 Serve this folder as static files. Open the game on a shared screen and select **Host on shared screen**. Each of 3–8 players opens the same address on a phone and enters the code and a name. Copy invite includes the room code. Keep the host tab open throughout.
 
