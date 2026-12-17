@@ -17,7 +17,7 @@ canvas.stop~footer{display:block}
 </style><main><canvas class="title" id="arena" width="1280" height="720"></canvas>
 <nav><button id="classic" class="on" onclick="rules(false)">Classic 1v1</button><button id="battle" onclick="rules(true)">Platform Battle</button><a href="../#games">← All games</a><button id="go">Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button><button id="home" onclick="keys.clear();paused=false;page=0;screenEl.className='title';go.hidden=false">Title</button></nav>
 <footer><span id="controls"></span><br>As Dekel against Ron, collect three biscuits and press special to call the dog. &nbsp; Esc pauses.</footer></main>
-<script src="engine.js?v=springs9"></script><script>
+<script src="engine.js?v=wide10"></script><script>
 const screenEl=document.querySelector('canvas'),keys=new Set(),places=['YAD LABANIM','ARLOZOROV','STATION PARK','WATER TOWER','HAEMEK PARK','STADIUM','BEIT SHALOM']
 let page=-1,solo=true,picks=[],paused=false,audioCtx,bot='',last=0,acc=0
 c=screenEl.getContext('2d')
@@ -92,7 +92,7 @@ function cpuInput(){
 const cpu=P[1],gap=Math.abs(cpu.x-P[0].x)
 if(ring&&!cpu.st){
  const dir=cpu.x>P[0].x?'l':'r'
- if(cpu.x<0||cpu.x>1280||cpu.y<0)return (cpu.x<640?'r':'l')+(!cpu.held&&cpu.v<0?'j':'')
+ if(cpu.x<platforms[0][0]+65||cpu.x>platforms[0][1]-65||cpu.y<0)return (cpu.x<640?'r':'l')+(!cpu.held&&cpu.v<0?'j':'')
  if(cpu.ground&&cpu.y>P[0].y+170&&t%20===0)return 'bj'
  if(P[0].y>cpu.y+180&&cpu.ground&&t%30===0)return dir+'j'
  if(gap>255)return dir

@@ -18,7 +18,12 @@ const layouts=[
  [[-35,1315,0],[-175,250,265],[1030,1455,265],[408,872,525]],
  [[-140,1420,0],[-95,386,285],[894,1375,285],[490,790,460]],
  [[-100,1380,0],[75,470,305],[810,1205,305],[468,812,158]]
-]
+].map(rows=>rows.map(([l,r,h])=>{
+ // Grow each ledge around its midpoint and move the side ledges outward.
+ const center=640+((l+r)/2-640)*1.18
+ const half=(r-l)*.625
+ return [Math.round(center-half),Math.round(center+half),h]
+}))
 let platforms=layouts[7]
 files.push('stages/10-Shokek.png','stages/11-Moda.png')
 const stageOrder=[7,9,10,8,0,1,2,3,4,5,6],classicOrder=[0,1,2,3,4,5,6,9,10]
@@ -36,7 +41,7 @@ function slab(id,x,y,w,depth){
  slice(1246-edge,edge,x+w-cap,cap)
 }
 function arenaPreview(id,x,y){
- c.save();c.translate(x+201,y+122);c.scale(.207,.155);c.translate(-640,0)
+ c.save();c.translate(x+201,y+122);c.scale(.176,.155);c.translate(-640,0)
  for(const [l,r,h] of layouts[id]){
    if(id===7){box(l,-h,r-l,62,'#804322');box(l,-h,r-l,16,'#99da55')}
    else slab(id,l,-h,r-l,h?74:105)
@@ -65,8 +70,8 @@ function physics(p,k){
 }
 function stocks(){
  for(const [j,p] of P.entries()){
-   if(p.x>=-440&&p.x<=1720&&p.y>=-205&&p.y<1120)continue
-   bursts.push({x:Math.max(-250,Math.min(1530,p.x)),y:p.y< -205?813:Math.max(-140,635-p.y),angle:p.y< -205?0:p.x<0?1.57:-1.57,color:colors[p.i],life:34})
+   if(p.x>=platforms[0][0]-285&&p.x<=platforms[0][1]+285&&p.y>=-205&&p.y<1120)continue
+   bursts.push({x:Math.max(-360,Math.min(1640,p.x)),y:p.y< -205?813:Math.max(-140,635-p.y),angle:p.y< -205?0:p.x<0?1.57:-1.57,color:colors[p.i],life:34})
    p.weapon=null;p.swing=null;p.tail=[];p.lives--;shots=[];sound('ko');freeze=10
    msg='RING OUT';until=t+50
    Object.assign(p,{x:j?960:320,y:420,v:0,push:0,st:0,cd:0,guard:false,damage:0,inv:95,jumps:1,ground:false,walk:0})
@@ -534,7 +539,8 @@ if(stage>=9){
 }
 if(ring){
  const high=Math.max(0,Math.max(...P.map(p=>p.y))-310)
- const zoom=Math.min(.625,478/(745+high))
+ const spread=Math.max(...P.map(p=>Math.abs(p.x-640)))
+ const zoom=Math.min(.625,478/(745+high),610/(spread+115),1190/(platforms[0][1]-platforms[0][0]))
  c.translate(640-640*zoom,593-635*zoom);c.scale(zoom,zoom);decks()
 }
 for(let p of P)if(p.i===1&&P.some(q=>!q.i))for(let x of p.items){let y=591+6*Math.sin(t/10+x);biscuit(x,y)}
