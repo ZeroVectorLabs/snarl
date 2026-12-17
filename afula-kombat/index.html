@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../logo.svg"><title>Afula Kombat</title>
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afula Kombat</title>
 <style>*{box-sizing:border-box}
 body{background:#070815;margin:0;color:white;font:16px system-ui;display:grid;place-items:center;min-height:100dvh}
 main{width:min(100vw,177.77dvh);position:relative;container-type:inline-size;overflow:hidden}
@@ -7,11 +7,11 @@ nav{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:c
 button,nav a{display:none;pointer-events:auto;background:linear-gradient(#292540,#0c101e);border:.16cqw solid #edaa46;color:#ffefb1;font:italic 900 1.4cqw system-ui;text-transform:uppercase;padding:.55cqw 1.4cqw;cursor:pointer;box-shadow:0 .3cqw #130918;border-radius:.4cqw;text-decoration:none}
 button:hover,button.on,nav a:hover{color:#1c1127;background:#ffcc4a}
 canvas.pick~nav :is(#classic,#battle,#mode,#home),canvas.play~nav #pauseBtn,canvas.stop~nav :is(#pauseBtn,#menu,#home),canvas.end~nav :is(#menu,#home),canvas.title~nav :is(#go,a){display:block}
-#go{position:absolute;left:40.35%;top:80%;width:26%;height:9%;padding:0;font:900 2.45cqw monospace;letter-spacing:.12em;border-radius:1cqw;border:.25cqw solid #ffcf4b;animation:pulse 1.35s ease-in-out infinite}
+#go{position:absolute;left:37%;top:87%;width:26%;height:9%;padding:0;font:900 2.45cqw monospace;letter-spacing:.12em;border-radius:1cqw;border:.25cqw solid #ffcf4b;animation:pulse 1.35s ease-in-out infinite}
 #go:disabled{left:50%;top:50%;transform:translate(-50%,-50%);cursor:wait} @keyframes pulse{50%{box-shadow:0 0 2cqw #ffb22d,inset 0 0 1.1cqw #ea681b;color:#fff}}
 nav a{position:absolute;left:1%;top:1%;font-size:1.1cqw}
 canvas.play~nav #pauseBtn{position:absolute;right:1%;bottom:1%;font-size:1.05cqw}
-canvas.stop~nav,canvas.end~nav{padding-top:38%}
+canvas.stop~nav,canvas.end~nav{padding-top:38%}canvas.end~nav{padding-top:51%}
 footer{display:none;position:absolute;bottom:1%;left:7%;width:86%;text-align:center;font-size:1.18cqw;color:#ffeab1;background:#100f21ed;padding:.6cqw}
 canvas.stop~footer{display:block}
 canvas:not(.loading)~nav #guide{display:block}
@@ -26,7 +26,7 @@ canvas.play~nav #guide{top:auto;bottom:1%;right:10%}
 #keyGrid button{font-size:1.14cqw;padding:.24cqw;background:#111630;border-color:#626995}
 #keyGrid button:hover,#keyGrid button:focus{background:#ffd355;color:#111630}
 </style><main><canvas class="loading" id="arena" width="1280" height="720"></canvas>
-<nav><button id="classic" class="on" onclick="rules(false)">Classic 1v1</button><button id="battle" onclick="rules(true)">Platform Battle</button><a href="../#games">← All games</a><button id="go" disabled>Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button><button id="home" onclick="keys.clear();paused=false;page=0;screenEl.className='title';go.hidden=false">Title</button><button id="guide" onclick="openKeys()">Controls</button></nav>
+<nav><button id="classic" class="on" onclick="rules(false)">Classic 1v1</button><button id="battle" onclick="rules(true)">Platform Battle</button><a href="../#games">← All games</a><button id="go" disabled>Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button><button id="home" onclick="resetInput();paused=false;page=0;screenEl.className='title';go.hidden=false">Title</button><button id="guide" onclick="openKeys()">Controls</button></nav>
 <footer><span id="controls"></span><br>As Dekel against Ron, collect three biscuits and press special to call the dog. &nbsp; Esc pauses.</footer><section id="keyPanel" hidden role="dialog" aria-modal="true" aria-label="Controls">
 <h2>CONTROLS</h2>
 <button id="tabOne" onclick="tabSolo=true;renderKeys()">Solo</button>
@@ -40,7 +40,7 @@ canvas.play~nav #guide{top:auto;bottom:1%;right:10%}
 <button class="on" onclick="closeKeys(true)">Save keys</button>
 </section>
 </main>
-<script src="engine.js?v=keys12"></script><script>
+<script src="engine.js?v=9608d6dea8"></script><script>
 const screenEl=document.querySelector('canvas'),keys=new Set(),places=['YAD LABANIM','ARLOZOROV','STATION PARK','WATER TOWER','HAEMEK PARK','STADIUM','BEIT SHALOM']
 let page=-1,solo=true,picks=[],paused=false,audioCtx,bot='',last=0,acc=0
 c=screenEl.getContext('2d')
@@ -59,7 +59,7 @@ if(kind==='special'||kind==='release'){
  return
 }
 let o=audioCtx.createOscillator(),g=audioCtx.createGain(),s=audioCtx.currentTime;o.type='triangle';o.frequency.value=kind==='hit'?175:kind==='coin'?810:410;o.frequency.exponentialRampToValueAtTime(kind==='coin'?1400:40,s+.15);g.gain.setValueAtTime(.25,s);g.gain.exponentialRampToValueAtTime(.001,s+.2);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(s+.21)}
-const loaded=[],run={height:0,v:0,x:890,score:0,hit:0,done:0,ms:0}
+const loaded=[],run={i:Math.floor(Math.random()*9),pair:false,tall:false,height:0,v:0,x:890,score:0,hit:0,done:0,ms:0}
 function leap(){
  if(!run.height&&!run.v)run.v=865
 }
@@ -69,9 +69,18 @@ function loadingFrame(dt){
  r.height=Math.max(0,r.height+r.v*dt)
  r.v=r.height?r.v-2220*dt:0
  r.hit=Math.max(0,r.hit-dt)
- r.x-=dt*(510+Math.min(210,20*r.score))
- if(r.x<255&&r.x>143&&r.height<61&&!r.hit){r.score=0;r.hit=.52;r.x=1260}
- if(r.x<90){r.score++;r.x=1230}
+ const speed=670+Math.min(390,55*r.score)
+ r.x-=dt*speed
+ const length=r.pair?86:0
+ if(r.x<255&&r.x+length>143&&r.height<(r.tall?101:61)&&!r.hit){
+   r.score=0;r.hit=.42;r.x=1290;r.pair=false;r.tall=false
+ }
+ if(r.x+length<110){
+   r.score++;r.x=1100+Math.random()*345
+   r.pair=Math.random()<.5;r.tall=!r.pair&&Math.random()<.7
+   const pool=names.map((_,j)=>j).filter(j=>j!==r.i&&loaded[9+Math.floor(j/3)]&&loaded[21+Math.floor(j/3)])
+   if(pool.length)r.i=pool[Math.floor(Math.random()*pool.length)]
+ }
  const sky=c.createLinearGradient(0,0,0,610)
  sky.addColorStop(0,'#111333');sky.addColorStop(.55,'#934968');sky.addColorStop(1,'#ffa434')
  box(0,0,1280,720,sky);dot(950,345,122,'#ffdb79')
@@ -86,19 +95,21 @@ function loadingFrame(dt){
  box(0,550,1280,170,'#101028');box(0,550,1280,6,'#ffc65d')
  for(let k=0;k<20;k++)box(k*80-(r.ms*510)%80,563,52,5,'#62485b')
  lettering('AFULA KOMBAT',640,85,58,'#ffcc51','center')
- lettering('JUMP  /  '+r.score,640,144,28,'white','center')
+ lettering(names[r.i]+'  /  '+r.score,640,144,28,'white','center')
  dot(200,545,76,'#130e22aa',9)
  c.save();c.translate(200,548-r.height)
- if(loaded[11]&&loaded[23]){
-   c.scale(.56,.56);pose({i:8,walk:1,y:r.height,st:r.hit>0?1:0},loaded)
+ const row=Math.floor(r.i/3)
+ if((r.i!==2||loaded[nurseSheet])&&loaded[9+row]&&loaded[21+row]){
+   c.scale(.56,.56);pose({i:r.i,walk:1,y:r.height,st:r.hit>0?1:0},loaded)
  }else{
    dot(0,-44,43,'#ffba36');dot(0,-44,35,'#19132f');lettering('AK',0,-34,31,'#ffcf56','center')
  }
  c.restore()
- c.save();c.translate(r.x,548)
+ for(const offset of r.pair?[0,86]:[0]){
+ c.save();c.translate(r.x+offset,548);if(r.tall)c.scale(1,1.68)
  box(-32,-60,64,60,'#421d1a');box(-28,-56,56,52,'#b7652a')
  for(const d of [-1,1])stroke([[-24*d,-53],[24*d,-7]],'#ffbd60',7)
- c.restore()
+ c.restore()}
  if(r.hit)label('OUCH!',200,275,36,'#ff9665')
  const f=r.done/files.length
  label('LOADING  '+Math.floor(f*100)+'%',640,325,34,'#ffe59e')
@@ -107,14 +118,15 @@ function loadingFrame(dt){
  label('SPACE  /  TAP TO JUMP',640,642,33)
 }
 loadingFrame(0)
-const order=[11,23,24,...files.map((_,i)=>i).filter(i=>![11,23,24].includes(i))]
+const row=Math.floor(run.i/3),first=[nurseSheet,9+row,21+row,24,9,10,11,21,22,23]
+const order=[...new Set([...first,...files.keys()])]
 Promise.all(order.map(i=>new Promise((res,rej)=>{
  const im=new Image()
  im.onload=()=>{loaded[i]=im;run.done++;res()}
  im.onerror=()=>rej(files[i]);im.src=files[i]
 }))).then(()=>{
- img=loaded;page=0;t=0;keys.clear();screenEl.className='title'
- c.drawImage(img[13],0,0,1280,720);go.textContent='Press Start';go.disabled=false
+ img=loaded;page=0;t=0;resetInput();screenEl.className='title'
+ lobby(0);go.textContent='Press Start';go.disabled=false
 }).catch(f=>{page=-2;box(0,0,1280,720,'#11112b');label('Could not load '+f,640,350,32);label('Tap to retry',640,410,26);screenEl.onclick=()=>location.reload()})
 function rules(value){
  if((page===2&&!over)||ring===value)return
@@ -151,16 +163,21 @@ function choose(i){
 if(page!==1||i<0||i>=(picks.length===2?(ring?stageOrder.length:classicOrder.length):9))return
 if(picks.length===2){stage=(ring?stageOrder:classicOrder)[i];fight()}else{picks.push(i);show()}
 }
-function fight(){screenEl.className='play';document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=true;page=2;paused=false;bot='';keys.clear();start(...picks,stage);pauseBtn.textContent='Pause'}
-function begin(){audioCtx??=new AudioContext();audioCtx.resume();if(page===0)select();else if(page===2&&over)fight()}
-const defaults=[['KeyA','KeyD','KeyW','KeyS','KeyJ','KeyK','Space'],['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']]
+function fight(){screenEl.className='play';document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=true;page=2;paused=false;bot='';resetInput();start(...picks,stage);pauseBtn.textContent='Pause'}
+function begin(){audioCtx??=new AudioContext();audioCtx.resume();if(page===0)select();else if(page===2&&over&&endFrame>=184)fight()}
+const defaults=[['KeyA','KeyD','KeyW','KeyS','KeyJ','KeyK','Space'],['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','Space'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']]
 const actions=['Left','Right','Jump','Guard','Punch','Kick','Special']
 const reserved=['Escape','Enter','Tab','MetaLeft','MetaRight','AltLeft','AltRight','ControlLeft','ControlRight','CapsLock','NumLock']
 const validKey=k=>typeof k==='string'&&/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight|Numpad[0-9]|Comma|Period|Slash|Semicolon|Quote|BracketLeft|BracketRight|Minus|Equal|Backslash|Backquote)$/.test(k)
 let binds=defaults.map(a=>a.slice()),editing=false,draft,waiting,tabSolo=true
 try{
- const saved=JSON.parse(localStorage.getItem('afk-controls-v1'))
- if(Array.isArray(saved)&&saved.length===3&&saved.every(a=>Array.isArray(a)&&a.length===7&&a.every(validKey))&&new Set(saved[0]).size===7&&new Set(saved[1].concat(saved[2])).size===14)binds=saved
+ const current=localStorage.getItem('afk-controls-v2')
+ const saved=JSON.parse(current||localStorage.getItem('afk-controls-v1'))
+ if(Array.isArray(saved)&&saved.length===3&&saved.every(a=>Array.isArray(a)&&a.length===7&&a.every(validKey))&&new Set(saved[0]).size===7&&new Set(saved[1].concat(saved[2])).size===14){
+   binds=saved
+   if(!current&&saved[1][6]==='KeyH'&&!saved[1].includes('Space')&&!saved[2].includes('Space')&&
+      saved[1].slice(0,6).every((v,j)=>v===defaults[1][j]))binds[1][6]='Space'
+ }
 }catch{}
 const keyText=k=>k.replace(/^Key|^Digit/,'').replace('Arrow','').replace('LeftShift','Shift L')
 function hints(){
@@ -171,7 +188,7 @@ function hints(){
 function openKeys(){
  if(editing||page<0)return
  if(page===2&&!over&&!paused)pauseBtn.click()
- keys.clear();editing=true;draft=binds.map(a=>a.slice());tabSolo=solo
+ resetInput();editing=true;draft=binds.map(a=>a.slice());tabSolo=solo
  keyPanel.hidden=false;renderKeys()
 }
 function renderKeys(){
@@ -194,9 +211,9 @@ function renderKeys(){
 function closeKeys(save){
  if(save){
   binds=draft;hints()
-  try{localStorage.setItem('afk-controls-v1',JSON.stringify(binds))}catch{keyHelp.textContent='Applied for this session only. Browser storage unavailable. Choose Close.';return}
+  try{localStorage.setItem('afk-controls-v2',JSON.stringify(binds))}catch{keyHelp.textContent='Applied for this session only. Browser storage unavailable. Choose Close.';return}
  }
- waiting=null;editing=false;keyPanel.hidden=true;keys.clear()
+ waiting=null;editing=false;keyPanel.hidden=true;resetInput()
 }
 function bindEvent(e){
  if(e.code==='Escape'){e.preventDefault?.();if(waiting)renderKeys();else closeKeys(false);return}
@@ -211,31 +228,77 @@ function bindEvent(e){
  draft[i][j]=e.code;renderKeys()
 }
 const read=list=>list.map((s,j)=>keys.has(s)?'lrjbpks'[j]:'').join('')
-function primary(){
- if(!solo)return read(binds[1])
- let result=read(binds[0])
- // Keep the original alternative keys unless the action was remapped.
- for(const [code,j] of [['ArrowLeft',0],['ArrowRight',1],['ArrowUp',2],['ArrowDown',3],['KeyF',4],['KeyG',5],['KeyH',6],['KeyL',6]]){
-   if(keys.has(code)&&!binds[0].includes(code)&&binds[0][j]===defaults[0][j])result+='lrjbpks'[j]
+// Keep a short tap until simulation time advances, even at low frame rates.
+const pendingSpecial=[0,0,0]
+function resetInput(){keys.clear();pendingSpecial.fill(0)}
+function specialKeys(row){
+ const main=binds[row][6]
+ if(main!=='Space'||row===2)return [main]
+ const used=row===0?binds[0]:binds[1].concat(binds[2])
+ return [main,...(row===0?['KeyH','KeyL']:['KeyH']).filter(k=>!used.includes(k))]
+}
+function playerInput(row){
+ let result=read(binds[row])
+ if(row===0)for(const [code,j] of [['ArrowLeft',0],['ArrowRight',1],['ArrowUp',2],['ArrowDown',3],['KeyF',4],['KeyG',5]]){
+   if(keys.has(code)&&!binds[0].includes(code)&&binds[0][j]===defaults[0][j])result+='lrjbpk'[j]
  }
+ if(!result.includes('s')&&(pendingSpecial[row]||specialKeys(row).some(k=>keys.has(k))))result+='s'
  return result
 }
+function primary(){return playerInput(solo?0:1)}
+function playTick(){
+ const before=t
+ step([primary(),solo?cpuInput():playerInput(2)])
+ if(before===t)return
+ for(const row of solo?[0]:[1,2]){
+   const p=P[row===2?1:0]
+   if(p.a===3&&p.cd>=37)pendingSpecial[row]=0
+   else if(pendingSpecial[row])pendingSpecial[row]--
+ }
+}
 hints()
-go.onclick=begin;menu.onclick=select;mode.onclick=()=>{solo=!solo;keys.clear();hints();mode.textContent=solo?'VS CPU':'2 PLAYERS';mode.classList.toggle('on',!solo);if(page===1)show()}
-pauseBtn.onclick=()=>{if(page===2&&!over){paused=!paused;pauseBtn.textContent=paused?'Resume':'Pause'}}
+go.onclick=begin;menu.onclick=select;mode.onclick=()=>{solo=!solo;resetInput();hints();mode.textContent=solo?'VS CPU':'2 PLAYERS';mode.classList.toggle('on',!solo);if(page===1)show()}
+pauseBtn.onclick=()=>{if(page===2&&!over){resetInput();paused=!paused;pauseBtn.textContent=paused?'Resume':'Pause'}}
 screenEl.onclick=e=>{if(page===-1)return leap();if(page===0||over&&page===2)return begin();if(page===1){let r=screenEl.getBoundingClientRect(),cols=ring&&picks.length===2?4:3,x=(e.clientX-r.left)*1280/r.width*cols/3-15,y=((e.clientY-r.top)*720/r.height-61)/.91-95;if(x>=0&&y>=0&&x%420<403&&y%205<193)choose(Math.floor(x/420)+cols*Math.floor(y/205))}}
-onkeydown=e=>{if(editing)return bindEvent(e);if(page===-1&&['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault?.();if(!e.repeat)leap();return}if((page===2&&binds.flat().includes(e.code))||e.code.startsWith('Arrow')||e.code==='Enter'||(page===2&&e.code==='Space'))e.preventDefault?.();keys.add(e.code);if(e.repeat)return;if(e.code==='Enter')begin();if(e.code==='Escape')pauseBtn.click();if(/^Digit/.test(e.code))choose(e.code==='Digit0'?9:Number(e.code.slice(5))-1);if(e.code==='Minus')choose(10)}
-onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();if(page===2&&!paused)pauseBtn.click()}
+const physicalKey=e=>e.key===' '||e.key==='Spacebar'?'Space':e.code
+onkeydown=e=>{
+ if(editing)return bindEvent(e)
+ const code=physicalKey(e)
+ if(!code)return
+ if(page===-1&&['Space','ArrowUp','KeyW'].includes(code)){
+   e.preventDefault?.();if(!e.repeat)leap();return
+ }
+ if((page===2&&binds.flat().includes(code))||code.startsWith('Arrow')||code==='Enter'||(page===2&&code==='Space'))e.preventDefault?.()
+ if(e.repeat)return
+ keys.add(code)
+ if(page===2&&!paused&&!over){
+   for(const row of solo?[0]:[1,2])if(specialKeys(row).includes(code))pendingSpecial[row]=8
+ }
+ if(code==='Enter')begin()
+ if(code==='Escape')pauseBtn.click()
+ if(/^Digit/.test(code))choose(code==='Digit0'?9:Number(code.slice(5))-1)
+ if(code==='Minus')choose(10)
+}
+onkeyup=e=>keys.delete(physicalKey(e))
+onblur=()=>{resetInput();if(page===2&&!paused)pauseBtn.click()}
 function cpuInput(){
 const cpu=P[1],gap=Math.abs(cpu.x-P[0].x)
+// Initialize before platform movement can return on the first tick.
+if(cpu.attackAt==null){cpu.attackAt=90;cpu.specialAt=300;bot=''}
 if(ring&&!cpu.st){
  const dir=cpu.x>P[0].x?'l':'r'
  if(cpu.x<platforms[0][0]+65||cpu.x>platforms[0][1]-65||cpu.y<0)return (cpu.x<640?'r':'l')+(!cpu.held&&cpu.v<0?'j':'')
  if(cpu.ground&&cpu.y>P[0].y+170&&t%20===0)return 'bj'
  if(P[0].y>cpu.y+180&&cpu.ground&&t%30===0)return dir+'j'
- if(gap>255)return dir
+ if(!cpu.cd&&gap>240){
+   if(t>=cpu.specialAt&&cpu.e>=60&&!cpu.lock&&gap<610&&Math.abs(cpu.y-P[0].y)<100){
+     cpu.specialAt=t+440;cpu.attackAt=t+105;bot='';return 's'
+   }
+   return dir
+ }
+ if(!cpu.ground&&cpu.v<4&&cpu.jumps&&P[0].y>cpu.y+85&&!cpu.held)return dir+'j'
 }
-if(!t){cpu.attackAt=90;cpu.specialAt=300;bot=''}
+
 if(t<45||cpu.st||cpu.cd)return ''
 if(t%18)return bot
 const roll=Math.random()
@@ -251,13 +314,13 @@ if(t>=cpu.attackAt&&!P[0].st){
     return attack
   }
 }
-bot=gap>275?(roll<.62?'l':''):roll<.17?'b':roll<.29?'r':''
+bot=gap>275?(roll<.62?'l':''):roll<.17?'b':roll<.29?(ring&&cpu.x<P[0].x?'l':'r'):''
 return bot
 }
 function titleFrame(ms){
  const s=ms*.001
  c.save()
- c.drawImage(img[13],0,0,1280,720)
+ lobby(ms)
  c.globalCompositeOperation='screen'
  const sun=c.createRadialGradient(673,49,2,673,49,155)
  sun.addColorStop(0,'#fff5b1');sun.addColorStop(1,'#ff942500')
@@ -281,9 +344,10 @@ if(page===0)titleFrame(now)
 
 acc+=Math.min(70,now-last);last=now
 while(acc>=1000/60){acc-=1000/60
-if(page!==2||paused||over)continue
-step([primary(),solo?cpuInput():read(binds[2])])}
-if(page===2){const ui=over?'end':paused?'stop':'play';if(screenEl.className!==ui)screenEl.className=ui;arcade();if(over)document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=false;if(over)label('ENTER FOR REMATCH',640,460,32);if(paused){box(0,0,1280,720,'#090b2288');label('PAUSED',640,380,78)}}
+if(page!==2||paused)continue
+if(over){aftermath();continue}
+playTick()}
+if(page===2){const ui=over&&endFrame>=184?'end':paused?'stop':'play';if(screenEl.className!==ui)screenEl.className=ui;arcade();if(over)document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=false;if(over&&endFrame>=184)label('ENTER FOR REMATCH',640,184,26);if(paused){box(0,0,1280,720,'#090b2288');label('PAUSED',640,380,78)}}
 requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
 </script>
