@@ -78,3 +78,15 @@ article{grid-row:2;height:max(270px,calc(100dvh - 193px))}
 #walk button{width:100%}#settings{grid-row:4;grid-column:1/-1}
 main button{padding:10px;font-size:13px}section{flex-wrap:wrap}dialog{padding:12px}
 }
+#modes small{display:block;margin-top:3px;font-size:11px;color:#d9cbfa}
+.clock{flex:none;font:bold 19px/1.2 system-ui;font-variant-numeric:tabular-nums;color:#72ffe2;background:#0d102f;border:1px solid #67e8da80;border-radius:12px;padding:7px 12px}
+.clock.urgent{background:#971c48;border-color:#ff9d96;color:white}
+#bar .clock{margin-left:auto}
+#status{max-width:min(32vw,calc(100vw - 565px))}
+@media(max-width:780px){
+ #status{max-width:none;min-width:0}
+ .clock{font-size:16px;padding:6px 9px}
+ #atlas .row{gap:6px;flex-wrap:wrap}
+ #progress{font-size:10px;letter-spacing:.04em}
+ #closeMap{font-size:12px;padding:9px}
+}
