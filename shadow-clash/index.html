@@ -6,6 +6,10 @@
 <style>
 .world-home{display:block;color:#173653;background:#fff9e8;border-radius:20px;padding:6px 12px;font:700 14px Arial,sans-serif;text-decoration:none;width:fit-content;margin:12px auto 0}
 .world-home:hover{text-decoration:underline}
+
+.all-games{display:block;align-self:center;justify-self:center;width:fit-content;padding:8px 16px;border-radius:18px;background:#fff9e8;color:#173653;border:2px solid currentColor;box-shadow:0 3px #173653;font:700 14px/1.2 Arial,sans-serif;text-decoration:none;white-space:nowrap}
+.all-games:hover,.all-games:focus-visible{background:#ffe494;text-decoration:underline}
+.all-games{margin:8px auto 3px;color:#234d35;border-radius:10px}
 </style>
 <style>
 .mix{display:flex;gap:5px}
@@ -19,7 +23,9 @@ header .mix button+button{font-size:11px}
 <main>
 <section><aside id="left"></aside><div id="board"></div><aside id="right"></aside></section>
 <article><strong id="step"></strong><div id="portrait"></div><strong id="gearName"></strong>
-<div id="note" aria-live="polite"></div><div id="actions"></div></article>
+<div id="note" aria-live="polite"></div><div id="actions"></div>
+<a class="all-games" href="https://levi69.org/#games">← All games</a>
+</article>
 </main>
 <dialog id="fight" aria-label="Battle"></dialog><dialog id="modal"></dialog>
 <script src="peerjs.min.js"></script><script src="field.js?v=eyes1"></script><script src="combat.js?v=9"></script><script src="game.js?v=10"></script><script src="music.js?v=2"></script></body></html>
