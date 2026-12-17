@@ -17,7 +17,7 @@ canvas.stop~footer{display:block}
 </style><main><canvas class="title" id="arena" width="1280" height="720"></canvas>
 <nav><button id="classic" class="on" onclick="rules(false)">Classic 1v1</button><button id="battle" onclick="rules(true)">Platform Battle</button><a href="../#games">← All games</a><button id="go">Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button><button id="home" onclick="keys.clear();paused=false;page=0;screenEl.className='title';go.hidden=false">Title</button></nav>
 <footer><span id="controls"></span><br>As Dekel against Ron, collect three biscuits and press special to call the dog. &nbsp; Esc pauses.</footer></main>
-<script src="engine.js?v=arenas8"></script><script>
+<script src="engine.js?v=springs9"></script><script>
 const screenEl=document.querySelector('canvas'),keys=new Set(),places=['YAD LABANIM','ARLOZOROV','STATION PARK','WATER TOWER','HAEMEK PARK','STADIUM','BEIT SHALOM']
 let page=-1,solo=true,picks=[],paused=false,audioCtx,bot='',last=0,acc=0
 c=screenEl.getContext('2d')
@@ -54,21 +54,23 @@ function show(){
 c.save();box(0,0,1280,720,"#10112b");c.translate(0,61);c.scale(1,.91);
 box(0,0,1280,720,'#10112b');let stagePick=picks.length===2
 label(stagePick?'SELECT STAGE':picks.length?(solo?'CHOOSE RIVAL':'PLAYER 2'):'PLAYER 1',640,68,50,'#ffd355')
-for(let i=0;i<(stagePick?(ring?9:7):9);i++){
-let x=15+i%3*420,y=95+Math.floor(i/3)*205
+const cols=stagePick&&ring?4:3
+if(cols===4)c.scale(.75,1)
+for(let i=0;i<(stagePick?(ring?stageOrder.length:classicOrder.length):9);i++){
+let x=15+i%cols*420,y=95+Math.floor(i/cols)*205
 c.save();c.beginPath();c.rect(x,y,403,193);c.clip()
-const arenaId=ring?stageOrder[i]:i
+const arenaId=(ring?stageOrder:classicOrder)[i]
 if(stagePick){
- c.drawImage(img[arenaId===8?27:arenaId===7?24:14+arenaId],x,y,403,193)
+ c.drawImage(stageImage(arenaId),x,y,403,193)
  if(ring){box(x,y,403,193,'#13112440');arenaPreview(arenaId,x,y)}
 }
 else{box(x,y,403,193,picks[0]===i?'#553149':'#272743');box(x,y,6,193,colors[i]);c.drawImage(img[i],x-14,y,226,339);label(moves[i],x+288,y+126,21,colors[i])}
-label((i+1)+'  '+(stagePick?(arenaId===8?'CALDERA':arenaId===7?'AFULA SKYLINE':places[arenaId]):names[i]),x+(stagePick?202:282),y+(stagePick?162:90),34);c.restore()}
+label((i===9?'0':i===10?'-':i+1)+'  '+(stagePick?(arenaId===9?'EIN SHOKEK':arenaId===10?'EIN MODA':arenaId===8?'CALDERA':arenaId===7?'AFULA SKYLINE':places[arenaId]):names[i]),x+(stagePick?202:282),y+(stagePick?162:90),34);c.restore()}
 c.restore()
 }
 function choose(i){
-if(page!==1||i<0||i>=(picks.length===2?(ring?9:7):9))return
-if(picks.length===2){stage=ring?stageOrder[i]:i;fight()}else{picks.push(i);show()}
+if(page!==1||i<0||i>=(picks.length===2?(ring?stageOrder.length:classicOrder.length):9))return
+if(picks.length===2){stage=(ring?stageOrder:classicOrder)[i];fight()}else{picks.push(i);show()}
 }
 function fight(){screenEl.className='play';document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=true;page=2;paused=false;bot='';keys.clear();start(...picks,stage);pauseBtn.textContent='Pause'}
 function begin(){audioCtx??=new AudioContext();audioCtx.resume();if(page===0)select();else if(page===2&&over)fight()}
@@ -80,8 +82,8 @@ function hints(){
 hints()
 go.onclick=begin;menu.onclick=select;mode.onclick=()=>{solo=!solo;keys.clear();hints();mode.textContent=solo?'VS CPU':'2 PLAYERS';mode.classList.toggle('on',!solo);if(page===1)show()}
 pauseBtn.onclick=()=>{if(page===2&&!over){paused=!paused;pauseBtn.textContent=paused?'Resume':'Pause'}}
-screenEl.onclick=e=>{if(page===0||over&&page===2)return begin();if(page===1){let r=screenEl.getBoundingClientRect(),x=(e.clientX-r.left)*1280/r.width-15,y=((e.clientY-r.top)*720/r.height-61)/.91-95;if(x>=0&&y>=0&&x%420<403&&y%205<193)choose(Math.floor(x/420)+3*Math.floor(y/205))}}
-onkeydown=e=>{if(e.code.startsWith('Arrow')||e.code==='Enter'||(page===2&&e.code==='Space'))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.code==='Enter')begin();if(e.code==='Escape')pauseBtn.click();if(/^Digit/.test(e.code))choose(Number(e.key)-1)}
+screenEl.onclick=e=>{if(page===0||over&&page===2)return begin();if(page===1){let r=screenEl.getBoundingClientRect(),cols=ring&&picks.length===2?4:3,x=(e.clientX-r.left)*1280/r.width*cols/3-15,y=((e.clientY-r.top)*720/r.height-61)/.91-95;if(x>=0&&y>=0&&x%420<403&&y%205<193)choose(Math.floor(x/420)+cols*Math.floor(y/205))}}
+onkeydown=e=>{if(e.code.startsWith('Arrow')||e.code==='Enter'||(page===2&&e.code==='Space'))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.code==='Enter')begin();if(e.code==='Escape')pauseBtn.click();if(/^Digit/.test(e.code))choose(e.code==='Digit0'?9:Number(e.code.slice(5))-1);if(e.code==='Minus')choose(10)}
 onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();if(page===2&&!paused)pauseBtn.click()}
 const p1=['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH']
 const p2=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']

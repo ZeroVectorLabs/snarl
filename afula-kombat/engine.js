@@ -15,12 +15,17 @@ const layouts=[
  [[-180,1460,0],[80,510,310],[770,1200,310],[420,860,565]],
  [[-105,1385,0],[5,390,390],[890,1275,215],[445,835,295]],
  [[-120,1400,0],[40,455,260],[825,1240,260],[450,830,510]],
- [[-35,1315,0],[-175,250,265],[1030,1455,265],[408,872,525]]
+ [[-35,1315,0],[-175,250,265],[1030,1455,265],[408,872,525]],
+ [[-140,1420,0],[-95,386,285],[894,1375,285],[490,790,460]],
+ [[-100,1380,0],[75,470,305],[810,1205,305],[468,812,158]]
 ]
 let platforms=layouts[7]
-const stageOrder=[7,0,1,2,3,4,5,6,8]
+files.push('stages/10-Shokek.png','stages/11-Moda.png')
+const stageOrder=[7,9,10,8,0,1,2,3,4,5,6],classicOrder=[0,1,2,3,4,5,6,9,10]
+function stageImage(id){return img[id>=8?19+id:id===7?24:14+id]}
 const bands=[[60,94],[216,93],[368,106],[524,119],[661,140],[832,104],[984,114],[1141,108]]
 function slab(id,x,y,w,depth){
+ if(id>=9)id=id===9?(depth>80?0:4):(depth>80?4:0)
  const [sy,sh]=bands[id===8?7:id]
  const lift=id===4?.16:.065
  const span=Math.min(1238,Math.max(370,w*sh/depth))
@@ -514,12 +519,19 @@ if(cast&&!ring){
 const shake=fx.find(f=>f.heavy&&f.n>=6)
 if(shake)c.translate((shake.n%2?1:-1)*(shake.n-5),-2)
 const shift=Math.max(-160,Math.min(160,(P[0].x+P[1].x-1280)*.12))
-if(stage>=7)c.drawImage(img[stage===7?24:27],-18-shift*.08,-10,1316,740)
+if(stage>=7)c.drawImage(stageImage(stage),-18-shift*.08,-10,1316,740)
 else c.drawImage(img[14+stage],-260-shift,-12,1820,740)
 box(0,0,1280,720,'#19163443')
 const shade=c.createLinearGradient(0,0,0,720)
 shade.addColorStop(0,'#090a20bd');shade.addColorStop(.23,'#16132a0a');shade.addColorStop(.74,'#281c3200');shade.addColorStop(1,'#1709217a')
 box(0,0,1280,720,shade)
+if(stage>=9){
+ for(let j=0;j<75;j++){
+   const f=Math.sin(t*.055+j*7)
+   if(f>0)dot((j*143)%1280+9*f,430+(j*47)%280,11*f,stage===9?'#cdffffad':'#ffdc8e99',1.5)
+ }
+ if(!ring)slab(stage,-5,635,1290,100)
+}
 if(ring){
  const high=Math.max(0,Math.max(...P.map(p=>p.y))-310)
  const zoom=Math.min(.625,478/(745+high))
