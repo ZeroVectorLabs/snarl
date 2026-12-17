@@ -22,6 +22,9 @@ img{width:min(100%,430px)}
 canvas{display:block;width:min(100%,58vh);margin:10px auto;touch-action:none}
 small{display:block;margin:10px;letter-spacing:1px;text-transform:uppercase}
 a{color:inherit}
+#invite{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
+#invite div{max-width:100%;overflow-wrap:anywhere}
+#invite canvas{width:auto;max-width:100%;margin:0;border:0;border-radius:8px;touch-action:auto}
 #code{letter-spacing:.08em;background:#ffbe41;border-radius:12px;padding:12px}
 #status{color:#942345}
 #tools button{padding:6px;min-width:40px;min-height:40px;margin:4px;border-radius:30px}
@@ -29,4 +32,4 @@ a{color:inherit}
 </style>
 <header>DRAW <span>&amp;</span> PASS</header>
 <main><section></section><p role="alert" id="status"></p></main>
-<script src="peerjs.min.js"></script><script src="play.js"></script></html>
+<script src="peerjs.min.js"></script><script src="qr.js"></script><script src="play.js"></script></html>

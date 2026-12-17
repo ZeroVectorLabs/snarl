@@ -80,10 +80,34 @@ function accept(link){
   })
 }
 function broadcast(msg){players.forEach(p=>p.link.send(msg))}
+function inviteQR(url){
+  const cells=roomMatrix(url)
+  const qr=document.createElement('canvas')
+  // Four white modules around each edge keep the pattern scannable.
+  const scale=7
+  qr.width=qr.height=(cells.length+8)*scale
+  qr.setAttribute('aria-label','Scan to join room '+code)
+  const ctx=qr.getContext('2d')
+  ctx.fillStyle='white'
+  ctx.fillRect(0,0,qr.width,qr.height)
+  ctx.fillStyle='black'
+  cells.forEach((row,y)=>row.forEach((dark,x)=>{
+    if(dark)ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale)
+  }))
+  return qr
+}
 function lobby(note=''){
   phase='lobby'
   const url=location.origin+location.pathname+'?room='+code
-  show('<small>Join on each phone</small><div>'+clean(location.host+location.pathname)+'</div><h1 id="code">'+code+'</h1><article>'+players.length+' / 8 joined<br>'+players.map(p=>clean(p.name)).join(' · ')+'</article>')
+  show(`<div id="invite"><div><small>Join on each phone</small>
+    ${clean(location.host+location.pathname)}<h1 id="code">${code}</h1></div></div>
+    <article>${players.length} / 8 joined<br>${players.map(p=>clean(p.name)).join(' · ')}</article>`)
+  try{
+    view.querySelector('#invite').prepend(inviteQR(url))
+    view.querySelector('small').textContent='Scan to join or enter the code'
+  }catch(error){
+    console.warn('QR unavailable. Use the room code or copy invite.',error)
+  }
   broadcast({type:'lobby'})
   button('Copy invite',async()=>{try{await navigator.clipboard.writeText(url);statusLine.textContent='Copied!'}catch{statusLine.textContent=url}})
   button(players.length<3?'Need 3 players':'Start round',()=>{
