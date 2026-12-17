@@ -5,7 +5,39 @@ files.push('weapons.png')
 let freeze=0,c,img,P,t,stage,shots,fx,over,msg,until,sound=()=>{},winner
 const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},dot=(x,y,r,col,b=r)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,b,0,0,7);c.fill()},label=(s,x,y,size,col='#fff',align='center')=>{c.textAlign=align;c.font='italic bold '+size+'px Impact, sans-serif';c.lineWidth=size*.14;c.strokeStyle='#101129';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
 let ring=false
-const platforms=[[-120,1400,0],[40,455,260],[825,1240,260],[450,830,510]]
+files.push('decks.png','stages/09-Caldera.png')
+const layouts=[
+ [[-80,1360,0],[10,425,245],[855,1270,245],[330,950,490]],
+ [[-165,1445,0],[-100,300,300],[980,1380,300],[455,825,210]],
+ [[-140,1420,0],[-80,475,205],[805,1360,205],[375,905,455]],
+ [[-65,1345,0],[20,355,215],[925,1260,405],[455,825,310]],
+ [[-110,1390,0],[-150,230,250],[1050,1430,250],[340,940,410]],
+ [[-180,1460,0],[80,510,310],[770,1200,310],[420,860,565]],
+ [[-105,1385,0],[5,390,390],[890,1275,215],[445,835,295]],
+ [[-120,1400,0],[40,455,260],[825,1240,260],[450,830,510]],
+ [[-35,1315,0],[-175,250,265],[1030,1455,265],[408,872,525]]
+]
+let platforms=layouts[7]
+const stageOrder=[7,0,1,2,3,4,5,6,8]
+const bands=[[60,94],[216,93],[368,106],[524,119],[661,140],[832,104],[984,114],[1141,108]]
+function slab(id,x,y,w,depth){
+ const [sy,sh]=bands[id===8?7:id]
+ const lift=id===4?.16:.065
+ const span=Math.min(1238,Math.max(370,w*sh/depth))
+ const edge=62,cap=w*edge/span
+ const slice=(sx,sw,left,width)=>c.drawImage(img[26],sx,sy,sw,sh,left,y-lift*depth,width,depth)
+ slice(8,edge,x,cap+.6)
+ slice((1254-span)/2+edge,span-2*edge,x+cap,w-cap*2+.5)
+ slice(1246-edge,edge,x+w-cap,cap)
+}
+function arenaPreview(id,x,y){
+ c.save();c.translate(x+201,y+122);c.scale(.207,.155);c.translate(-640,0)
+ for(const [l,r,h] of layouts[id]){
+   if(id===7){box(l,-h,r-l,62,'#804322');box(l,-h,r-l,16,'#99da55')}
+   else slab(id,l,-h,r-l,h?74:105)
+ }
+ c.restore()
+}
 function physics(p,k){
  const old=p.y
  p.y+=p.v;p.v=Math.max(-36,p.v-1.32)
@@ -41,11 +73,22 @@ function stocks(){
  }
 }
 function decks(){
+ if(stage===8||stage===3){
+   const ice=stage===3
+   for(let j=0;j<66;j++){
+     const v=(t*(1+j%4)*.85+j*177)%1300
+     dot((j*139%2120)-420+20*Math.cos(t*.02+j),ice?v-500:825-v,2+j%3,ice?'#defaffbc':'#ff9e42e0',ice?3:6)
+   }
+ }
  const mist=c.createLinearGradient(0,240,0,850)
  mist.addColorStop(0,'#19143100');mist.addColorStop(1,'#0a1029e0')
  box(-900,220,3300,1100,mist)
  for(const [l,r,h] of platforms){
    const y=635-h,w=r-l,depth=h?53:85
+   if(stage!==7){
+     slab(stage,l,y,w,h?64:stage===4?113:96)
+     continue
+   }
    c.save();c.translate(l,y)
    const wood=c.createLinearGradient(0,0,0,depth)
    ;['#ffe09b','#dc8a44','#a94724','#71351f','#371824'].forEach((color,j)=>wood.addColorStop(j/4,color))
@@ -131,7 +174,7 @@ function ringArt(){
    c.restore()
  }
 }
-function start(a,b,s){loot=null;bursts=[];P=[a,b].map((i,j)=>({i,lives:3,damage:0,jumps:2,ground:true,x:320+640*j,y:0,v:0,d:1-2*j,h:100,trail:100,e:100,st:0,cd:0,bones:0,items:[0,1,2].map(k=>380+90*k+j*(520-180*k))}));freeze=0;stage=s;t=0;shots=[];fx=[];over=false;until=0}
+function start(a,b,s){loot=null;bursts=[];P=[a,b].map((i,j)=>({i,lives:3,damage:0,jumps:2,ground:true,x:320+640*j,y:0,v:0,d:1-2*j,h:100,trail:100,e:100,st:0,cd:0,bones:0,items:[0,1,2].map(k=>380+90*k+j*(520-180*k))}));freeze=0;stage=s;platforms=layouts[s];t=0;shots=[];fx=[];over=false;until=0}
 function hit(p,q,d,smoke=false,heavy=false){
 if(ring&&q.inv)return
 let block=q.guard;freeze=block?2:heavy?6:3; q.trail=q.trail||q.h; if(!ring)q.h=Math.max(0,q.h-(block?(heavy?1:0):d));q.st=block?4:smoke?65:12;q.dizzy=smoke&&!block;q.cd=0;q.push=p.d*(block?3:heavy?15:5);q.e=Math.min(100,q.e+14)
@@ -471,7 +514,7 @@ if(cast&&!ring){
 const shake=fx.find(f=>f.heavy&&f.n>=6)
 if(shake)c.translate((shake.n%2?1:-1)*(shake.n-5),-2)
 const shift=Math.max(-160,Math.min(160,(P[0].x+P[1].x-1280)*.12))
-if(stage===7)c.drawImage(img[24],-18-shift*.08,-10,1316,740)
+if(stage>=7)c.drawImage(img[stage===7?24:27],-18-shift*.08,-10,1316,740)
 else c.drawImage(img[14+stage],-260-shift,-12,1820,740)
 box(0,0,1280,720,'#19163443')
 const shade=c.createLinearGradient(0,0,0,720)
