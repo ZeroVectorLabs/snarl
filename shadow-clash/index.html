@@ -7,12 +7,19 @@
 .world-home{display:block;color:#173653;background:#fff9e8;border-radius:20px;padding:6px 12px;font:700 14px Arial,sans-serif;text-decoration:none;width:fit-content;margin:12px auto 0}
 .world-home:hover{text-decoration:underline}
 </style>
+<style>
+.mix{display:flex;gap:5px}
+header .mix button{font:800 17px Arial;width:34px;height:35px;letter-spacing:0}
+header .mix button+button{font-size:11px}
+#music[aria-pressed=false]{opacity:.72}
+@media(max-width:450px){header h1{font-size:clamp(16px,5.4vw,24px)}header .mix button{width:30px;height:32px}}
+</style>
 <body>
-<header><button id="sound" aria-label="Toggle sound">♫</button><div><h1>Shadow Clash</h1>NINJA <i>VS</i> SAMURAI</div><button id="help" aria-label="How to play">?</button></header>
+<header><div class="mix"><button id="music" aria-label="Music">♫</button><button id="sound" aria-label="Toggle sound effects">FX</button></div><div><h1>Shadow Clash</h1>NINJA <i>VS</i> SAMURAI</div><button id="help" aria-label="How to play">?</button></header>
 <main>
 <section><aside id="left"></aside><div id="board"></div><aside id="right"></aside></section>
 <article><strong id="step"></strong><div id="portrait"></div><strong id="gearName"></strong>
 <div id="note" aria-live="polite"></div><div id="actions"></div></article>
 </main>
 <dialog id="fight" aria-label="Battle"></dialog><dialog id="modal"></dialog>
-<script src="peerjs.min.js"></script><script src="field.js?v=8"></script><script src="combat.js?v=9"></script><script src="game.js?v=9"></script></body></html>
+<script src="peerjs.min.js"></script><script src="field.js?v=8"></script><script src="combat.js?v=9"></script><script src="game.js?v=10"></script><script src="music.js"></script></body></html>

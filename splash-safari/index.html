@@ -8,9 +8,16 @@
 .world-home{display:block;color:#173653;background:#fff9e8;border-radius:20px;padding:6px 12px;font:700 14px Arial,sans-serif;text-decoration:none;width:fit-content;margin:12px auto 0}
 .world-home:hover{text-decoration:underline}
 </style>
+<style>
+.mix{display:flex;gap:5px}
+header .mix button{font:800 17px Arial;width:34px;height:35px;letter-spacing:0}
+header .mix button+button{font-size:11px}
+#music[aria-pressed=false]{opacity:.72}
+@media(max-width:450px){header h1{font-size:clamp(16px,5.4vw,24px)}header .mix button{width:30px;height:32px}}
+</style>
 <body>
 <canvas id="sea" aria-hidden="true"></canvas>
-<header><button id="audio" aria-label="Toggle sound">♫</button><h1>SPLASH <span>SAFARI</span></h1><button id="help" aria-label="How to play">?</button></header>
+<header><div class="mix"><button id="music" aria-label="Music">♫</button><button id="audio" aria-label="Toggle sound effects">FX</button></div><h1>SPLASH <span>SAFARI</span></h1><button id="help" aria-label="How to play">?</button></header>
 <main>
 <div class="score"><div id="penguins"></div><div id="turn" aria-live="polite"></div><div id="seals"></div></div>
 <canvas width="1920" height="1240" id="ice" aria-label="Drag a member of your team backwards, then release to shoot"></canvas>
@@ -18,5 +25,5 @@
 </main>
 <nav><button id="solo" class="active">Solo</button><button id="local">Pass & Play</button><button id="online">Online</button><button id="rescue" aria-pressed="true">Rescue</button><button id="reset" aria-label="Restart">↻</button></nav>
 <dialog id="popup"></dialog>
-<script src="peerjs.min.js"></script><script src="physics.js?v=5"></script><script src="draw.js?v=6"></script><script src="play.js?v=5"></script>
-</body></html>
+<script src="peerjs.min.js"></script><script src="physics.js?v=5"></script><script src="draw.js?v=6"></script><script src="play.js?v=6"></script>
+<script src="music.js"></script></body></html>

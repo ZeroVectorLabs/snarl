@@ -160,7 +160,7 @@ $('help').onclick=()=>{pop('How to play','<p>Capture the enemy flag or leave you
  home.textContent="← Levi's World"
  modal.append(home)
 }
-$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'×':'♫';beep()}
+$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'×':'FX';beep()}
 function confirmExit(){pop('End match?',link?'Your friend will be disconnected.':'Your formation will reset.',closeBtn(),button('End match',leave,'primary'))}
 function leave(){
  clearTimeout(roomTimer);let old=peer;peer=link=null;old?.destroy();modal.close();reset()

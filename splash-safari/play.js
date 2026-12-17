@@ -120,7 +120,7 @@ ice.onpointerup=e=>{
  else{aim=null;drawUI()}
 }
 ice.onpointercancel=e=>{if(aim?.pointer===e.pointerId){aim=null;drawUI()}}
-$('audio').onclick=()=>{sound=!sound;$('audio').textContent=sound?'♫':'×';tone(750)}
+$('audio').onclick=()=>{sound=!sound;$('audio').textContent=sound?'FX':'×';tone(750)}
 const back=()=>btn('Back',()=>popup.close())
 $('help').onclick=()=>{dialog('How to play','<p>Take turns launching one animal. Pull it away from your target and release. The arrow shows direction and strength. Return to your starting point to cancel. You can reach 100% power. In solo mode the CPU tops out at 85%.</p><p>Small animals slide farther. Big ones hit harder. Bounce off the striped rails. Knock the other team out through an open gap while keeping yours safe. After 120 shots, the larger team wins.</p>'+rescueInfo,back());const home=document.createElement('a')
  home.className='world-home'
