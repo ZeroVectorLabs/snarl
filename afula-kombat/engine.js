@@ -1,6 +1,7 @@
 const names=['RON','DEKEL','SHNITZ','TOMER','SEFI','AGRO','ADDIR','LAHAV','AVI'],moves=['PACK RUSH','GOLD STRIKE','PIPE HAZE','RED SHIFT','SEFI FLASH','OVERDRIVE','CRANE KICK','LOTUS BURST','BEAR BREAKER'],colors=['#ffe985','#ffba20','#84ff66','#ff413a','#cdfaff','#3dabff','#ff8350','#eaa1ff','#ffa813'],files=['03-Ron-and-dog','05','06','02','04','07','08','09','13-Bear'].map(n=>'roster/'+n+'.webp').concat(['art0.webp','art1.webp','art2.webp','duo.webp','Afula-Kombat.webp'],['01-Yad-LaBanim','02-Arlozorov','03-Station-Park','04-Water-Tower','05-HaEmek-Park','06-Stadium','07-Beit-Shalom'].map(x=>'stages/'+x+'.webp'))
 files.push('motion0.webp','motion1.webp','motion2.webp')
 files.push('stages/08-Skyline.png')
+files.push('weapons.png')
 let freeze=0,c,img,P,t,stage,shots,fx,over,msg,until,sound=()=>{},winner
 const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},dot=(x,y,r,col,b=r)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,b,0,0,7);c.fill()},label=(s,x,y,size,col='#fff',align='center')=>{c.textAlign=align;c.font='italic bold '+size+'px Impact, sans-serif';c.lineWidth=size*.14;c.strokeStyle='#101129';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
 let ring=false
@@ -86,44 +87,17 @@ function decks(){
 }
 let loot,bursts=[]
 const gear=['FANG BLADE','GOLD SCEPTER','ROOT STAFF','EMBER AXE','SILVER SABER','IRON WRENCH','BAMBOO BO','LOTUS FAN','BEAR HAMMER']
+// Source rectangle and grip pivot for each hand-painted weapon.
+const grips=[
+ [15,118,495,136,98,192],[528,55,480,219,658,192],[1032,108,496,162,1167,195],
+ [14,385,463,241,151,496],[520,450,498,118,587,505],[1033,412,495,189,1184,503],
+ [15,810,491,165,264,836],[525,692,491,273,618,844],[1031,703,495,268,1167,840]
+]
 function weapon(i,x,y,angle,size=1){
- c.save();c.translate(x,y);c.rotate(angle);c.scale(size,size)
- const a=colors[i],ink='#1c1427'
- c.lineJoin='round'
- function shape(col,...pts){
-   c.beginPath();for(let k=0;k<pts.length;k+=2)c.lineTo(pts[k],pts[k+1])
-   c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=ink;c.lineWidth=3;c.stroke()
- }
- const rod=i===6?104:32
- stroke([[-rod,0],[88,0]],ink,20);stroke([[-rod,0],[88,0]],i===5?'#667588':'#ab5725',14)
- stroke([[-rod,-4],[86,-4]],'#ffe7b0',3)
- for(let k=-25;k<22;k+=8)stroke([[k,-7],[k+4,7]],a,4)
- if(i===0||i===4){
-   shape('#efaa38',25,-32,39,-25,39,26,24,33)
-   shape('#d3f6ff',39,-13,123,-11,164,-37,144,1,95,14,39,10)
-   stroke([[43,4],[111,0],[146,-21]],'#779ec2',5)
-   if(!i)for(let k=50;k<=95;k+=22)shape('#fff6cc',k,10,k+18,10,k,33)
- }else if(i===1){
-   shape('#ffc743',66,0,87,-41,117,-46,105,-21,137,0,105,21,117,46,87,41)
-   shape('#d42d43',77,0,97,-17,116,0,97,17)
- }else if(i===2){
-   stroke([[55,0],[93,-34],[127,-45]],'#6e411c',13)
-   for(let j=-1;j<2;j++){c.save();c.translate(86,0);c.rotate(j*.76);shape(a,0,0,23,-18,61,0,29,15);stroke([[0,0],[46,0]],'#347432',4);c.restore()}
- }else if(i===3){
-   shape('#fa3924',69,-16,106,-19,143,38,110,64,43,58,71,32)
-   shape('#ffcb55',43,58,92,44,143,38,121,65,86,77)
- }else if(i===5){
-   shape('#99b1c4',65,-15,84,-35,128,-28,99,-8,104,13,138,17,109,38,74,23,65,10)
-   dot(78,0,9,a)
- }else if(i===6){
-   for(let s of [-1,1]){box(s*103-15,-9,30,18,'#ffd687');box(s*103-5,-10,10,20,'#cd2921')}
- }else if(i===7){
-   for(let j=-4;j<=4;j++){c.save();c.translate(22,0);c.rotate(j*.22);shape(j%2?a:'#a53790',0,0,100,-15,114,0,100,15);stroke([[0,0],[97,0]],'#ffe3aa',3);c.restore()}
- }else{
-   shape('#743519',58,-54,120,-54,120,54,58,54)
-   for(let j of [-56,36]){box(49,j,80,20,ink);box(53,j+4,72,12,a)}
-   dot(89,8,15,a,12);for(let j=-1;j<=1;j++)dot(89+14*j,-10,6,a)
- }
+ const [sx,sy,w,h,gx,gy]=grips[i]
+ const scale=[.52,.55,.64,.55,.62,.51,.72,.48,.61][i]*size
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale)
+ c.drawImage(img[25],sx,sy,w,h,sx-gx,sy-gy,w,h)
  c.restore()
 }
 function pickups(){
@@ -141,7 +115,7 @@ function ringArt(){
  if(loot){
    const y=551-loot.y+9*Math.sin(t*.1)
    dot(loot.x,633-loot.h,74,'#20122b88',9)
-   weapon(loot.i,loot.x-33,y,-.46,.91)
+   weapon(loot.i,loot.x-(loot.i===6?0:53),y,-.29,.86)
    label(gear[loot.i],loot.x,y-117,24,colors[loot.i])
  }
  for(let b of bursts){
@@ -470,18 +444,17 @@ pose(p)
 if(ring&&!st){
  if(cd&&p.a===1&&p.swing!=null){
    const angle=Math.max(-1.65,Math.min(.92,(14-cd)*.26))
-   weapon(p.swing,cd<=14&&cd>=8?192:96,-215,angle,1.18)
+   weapon(p.swing,cd<=14&&cd>=8?192:96,-215,angle,1.05)
    if(cd<=15&&cd>=10){c.beginPath();c.arc(118,-203,203,angle-1.5,angle);c.strokeStyle=colors[p.swing];c.lineWidth=8;c.stroke()}
  }else if(p.weapon&&!cd){
-   const [x,y]=[[52,-184],[60,-211],[51,-221],[53,-185],[52,-241],[56,-203],[49,-209],[59,-191],[50,-236]][i]
-   weapon(p.weapon.i,x,y,-.86,.82)
-   dot(x,y,12,'#371b20',10)
-   for(let k=-1;k<=1;k++)dot(x+k*6,y+k*3,4,'#edac76',7)
+   const [x,y]=[[68,-207],[67,-274],[65,-285],[46,-230],[33,-290],[34,-273],[54,-249],[51,-257],[68,-309]][i]
+   weapon(p.weapon.i,x,y,-.55+.045*Math.sin(t*.1),.95)
+   c.save();c.beginPath();c.arc(x,y,18,0,Math.PI*2);c.clip();pose(p);c.restore()
  }
 }
 c.restore()
 if(ring&&p.inv)dot(x,480-y,136,"#dcffff44",185)
-if(ring)label(p===P[0]?'P1':'P2',x,205-y,30,p===P[0]?'#61efff':'#ff9279')
+if(ring)label(p===P[0]?'P1':'P2',x,635-y-[359,384,401,356,419,393,380,371,436][i],30,p===P[0]?'#61efff':'#ff9279')
 if(st&&p.dizzy)for(let j=0;j<3;j++){
  const angle=t*.15+j*2.094
  label('★',x+55*Math.cos(angle),246-y+13*Math.sin(angle),25,'#ffe45e')
