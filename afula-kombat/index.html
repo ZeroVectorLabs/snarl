@@ -8,16 +8,39 @@ button,nav a{display:none;pointer-events:auto;background:linear-gradient(#292540
 button:hover,button.on,nav a:hover{color:#1c1127;background:#ffcc4a}
 canvas.pick~nav :is(#classic,#battle,#mode,#home),canvas.play~nav #pauseBtn,canvas.stop~nav :is(#pauseBtn,#menu,#home),canvas.end~nav :is(#menu,#home),canvas.title~nav :is(#go,a){display:block}
 #go{position:absolute;left:40.35%;top:80%;width:26%;height:9%;padding:0;font:900 2.45cqw monospace;letter-spacing:.12em;border-radius:1cqw;border:.25cqw solid #ffcf4b;animation:pulse 1.35s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 2cqw #ffb22d,inset 0 0 1.1cqw #ea681b;color:#fff}}
+#go:disabled{left:50%;top:50%;transform:translate(-50%,-50%);cursor:wait} @keyframes pulse{50%{box-shadow:0 0 2cqw #ffb22d,inset 0 0 1.1cqw #ea681b;color:#fff}}
 nav a{position:absolute;left:1%;top:1%;font-size:1.1cqw}
 canvas.play~nav #pauseBtn{position:absolute;right:1%;bottom:1%;font-size:1.05cqw}
 canvas.stop~nav,canvas.end~nav{padding-top:38%}
 footer{display:none;position:absolute;bottom:1%;left:7%;width:86%;text-align:center;font-size:1.18cqw;color:#ffeab1;background:#100f21ed;padding:.6cqw}
 canvas.stop~footer{display:block}
-</style><main><canvas class="title" id="arena" width="1280" height="720"></canvas>
-<nav><button id="classic" class="on" onclick="rules(false)">Classic 1v1</button><button id="battle" onclick="rules(true)">Platform Battle</button><a href="../#games">← All games</a><button id="go">Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button><button id="home" onclick="keys.clear();paused=false;page=0;screenEl.className='title';go.hidden=false">Title</button></nav>
-<footer><span id="controls"></span><br>As Dekel against Ron, collect three biscuits and press special to call the dog. &nbsp; Esc pauses.</footer></main>
-<script src="engine.js?v=wide10"></script><script>
+canvas:not(.loading)~nav #guide{display:block}
+canvas.title~nav #guide,canvas.play~nav #guide{position:absolute;right:1%;top:1%;font-size:1.1cqw}
+canvas.play~nav #guide{top:auto;bottom:1%;right:10%}
+#keyPanel{position:absolute;inset:0;text-align:center;background:#0c1026fa;padding:1.2cqw;font-size:1.22cqw}
+#keyPanel h2{color:#ffd355;font:italic 900 2.6cqw system-ui;margin:0 0 .6cqw}
+#keyPanel button{display:inline-block;font-size:1.15cqw;padding:.3cqw 1.4cqw;margin:0 .3cqw}
+#keyPanel p{margin:.65cqw 0;color:#dddffb}
+#keyGrid{display:grid;align-items:center;gap:.52cqw;margin:.9cqw auto;width:62%;background:#202342;padding:1cqw;border-radius:1cqw}
+#keyGrid strong{font-size:1.2cqw;color:#ffe3a2}
+#keyGrid button{font-size:1.14cqw;padding:.24cqw;background:#111630;border-color:#626995}
+#keyGrid button:hover,#keyGrid button:focus{background:#ffd355;color:#111630}
+</style><main><canvas class="loading" id="arena" width="1280" height="720"></canvas>
+<nav><button id="classic" class="on" onclick="rules(false)">Classic 1v1</button><button id="battle" onclick="rules(true)">Platform Battle</button><a href="../#games">← All games</a><button id="go" disabled>Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button><button id="home" onclick="keys.clear();paused=false;page=0;screenEl.className='title';go.hidden=false">Title</button><button id="guide" onclick="openKeys()">Controls</button></nav>
+<footer><span id="controls"></span><br>As Dekel against Ron, collect three biscuits and press special to call the dog. &nbsp; Esc pauses.</footer><section id="keyPanel" hidden role="dialog" aria-modal="true" aria-label="Controls">
+<h2>CONTROLS</h2>
+<button id="tabOne" onclick="tabSolo=true;renderKeys()">Solo</button>
+<button id="tabTwo" onclick="tabSolo=false;renderKeys()">2 Players</button>
+<p id="keyHelp"></p><div id="keyGrid"></div>
+<p>Esc pauses · Enter starts or rematches · Click or use numbers to select</p>
+<p>Platform Battle · Jump twice to recover · Guard + Jump drops through · Punch swings a pickup</p>
+<p>Dekel vs Ron · Collect three treats and use Special to call the dog</p>
+<button onclick="draft=defaults.map(a=>a.slice());renderKeys()">Defaults</button>
+<button onclick="closeKeys(false)">Close</button>
+<button class="on" onclick="closeKeys(true)">Save keys</button>
+</section>
+</main>
+<script src="engine.js?v=keys12"></script><script>
 const screenEl=document.querySelector('canvas'),keys=new Set(),places=['YAD LABANIM','ARLOZOROV','STATION PARK','WATER TOWER','HAEMEK PARK','STADIUM','BEIT SHALOM']
 let page=-1,solo=true,picks=[],paused=false,audioCtx,bot='',last=0,acc=0
 c=screenEl.getContext('2d')
@@ -36,7 +59,63 @@ if(kind==='special'||kind==='release'){
  return
 }
 let o=audioCtx.createOscillator(),g=audioCtx.createGain(),s=audioCtx.currentTime;o.type='triangle';o.frequency.value=kind==='hit'?175:kind==='coin'?810:410;o.frequency.exponentialRampToValueAtTime(kind==='coin'?1400:40,s+.15);g.gain.setValueAtTime(.25,s);g.gain.exponentialRampToValueAtTime(.001,s+.2);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(s+.21)}
-Promise.all(files.map(f=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(f);im.src=f}))).then(v=>{img=v;page=0;c.drawImage(img[13],0,0,1280,720);go.textContent='Press Start'}).catch(f=>go.textContent='Missing '+f)
+const loaded=[],run={height:0,v:0,x:890,score:0,hit:0,done:0,ms:0}
+function leap(){
+ if(!run.height&&!run.v)run.v=865
+}
+function loadingFrame(dt){
+ const r=run
+ r.ms+=dt;t=Math.floor(r.ms*60)
+ r.height=Math.max(0,r.height+r.v*dt)
+ r.v=r.height?r.v-2220*dt:0
+ r.hit=Math.max(0,r.hit-dt)
+ r.x-=dt*(510+Math.min(210,20*r.score))
+ if(r.x<255&&r.x>143&&r.height<61&&!r.hit){r.score=0;r.hit=.52;r.x=1260}
+ if(r.x<90){r.score++;r.x=1230}
+ const sky=c.createLinearGradient(0,0,0,610)
+ sky.addColorStop(0,'#111333');sky.addColorStop(.55,'#934968');sky.addColorStop(1,'#ffa434')
+ box(0,0,1280,720,sky);dot(950,345,122,'#ffdb79')
+ for(let j=0;j<2;j++)for(let k=0;k<22;k++){
+   const x=k*70-(r.ms*(j+1)*50)%140
+   const y=335+j*96+48*Math.sin(k*8.4)
+   box(x,y,72,550-y,j?'#221c3b':'#493155')
+   for(let l=0;l<4;l++)box(x+10+l*14,y+16,7,11,'#ffd37280')
+ }
+ if(loaded[24])c.drawImage(loaded[24],-20-15*Math.sin(r.ms),-90,1330,748)
+ box(0,0,1280,720,'#130c29aa')
+ box(0,550,1280,170,'#101028');box(0,550,1280,6,'#ffc65d')
+ for(let k=0;k<20;k++)box(k*80-(r.ms*510)%80,563,52,5,'#62485b')
+ lettering('AFULA KOMBAT',640,85,58,'#ffcc51','center')
+ lettering('JUMP  /  '+r.score,640,144,28,'white','center')
+ dot(200,545,76,'#130e22aa',9)
+ c.save();c.translate(200,548-r.height)
+ if(loaded[11]&&loaded[23]){
+   c.scale(.56,.56);pose({i:8,walk:1,y:r.height,st:r.hit>0?1:0},loaded)
+ }else{
+   dot(0,-44,43,'#ffba36');dot(0,-44,35,'#19132f');lettering('AK',0,-34,31,'#ffcf56','center')
+ }
+ c.restore()
+ c.save();c.translate(r.x,548)
+ box(-32,-60,64,60,'#421d1a');box(-28,-56,56,52,'#b7652a')
+ for(const d of [-1,1])stroke([[-24*d,-53],[24*d,-7]],'#ffbd60',7)
+ c.restore()
+ if(r.hit)label('OUCH!',200,275,36,'#ff9665')
+ const f=r.done/files.length
+ label('LOADING  '+Math.floor(f*100)+'%',640,325,34,'#ffe59e')
+ box(315,345,650,30,'#08091c');box(320,350,640,20,'#464165')
+ box(320,350,640*f,20,'#ffb228');box(320,350,640*f,6,'#fff19e')
+ label('SPACE  /  TAP TO JUMP',640,642,33)
+}
+loadingFrame(0)
+const order=[11,23,24,...files.map((_,i)=>i).filter(i=>![11,23,24].includes(i))]
+Promise.all(order.map(i=>new Promise((res,rej)=>{
+ const im=new Image()
+ im.onload=()=>{loaded[i]=im;run.done++;res()}
+ im.onerror=()=>rej(files[i]);im.src=files[i]
+}))).then(()=>{
+ img=loaded;page=0;t=0;keys.clear();screenEl.className='title'
+ c.drawImage(img[13],0,0,1280,720);go.textContent='Press Start';go.disabled=false
+}).catch(f=>{page=-2;box(0,0,1280,720,'#11112b');label('Could not load '+f,640,350,32);label('Tap to retry',640,410,26);screenEl.onclick=()=>location.reload()})
 function rules(value){
  if((page===2&&!over)||ring===value)return
  if(page===2)select()
@@ -74,20 +153,79 @@ if(picks.length===2){stage=(ring?stageOrder:classicOrder)[i];fight()}else{picks.
 }
 function fight(){screenEl.className='play';document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=true;page=2;paused=false;bot='';keys.clear();start(...picks,stage);pauseBtn.textContent='Pause'}
 function begin(){audioCtx??=new AudioContext();audioCtx.resume();if(page===0)select();else if(page===2&&over)fight()}
+const defaults=[['KeyA','KeyD','KeyW','KeyS','KeyJ','KeyK','Space'],['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']]
+const actions=['Left','Right','Jump','Guard','Punch','Kick','Special']
+const reserved=['Escape','Enter','Tab','MetaLeft','MetaRight','AltLeft','AltRight','ControlLeft','ControlRight','CapsLock','NumLock']
+const validKey=k=>typeof k==='string'&&/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight|Numpad[0-9]|Comma|Period|Slash|Semicolon|Quote|BracketLeft|BracketRight|Minus|Equal|Backslash|Backquote)$/.test(k)
+let binds=defaults.map(a=>a.slice()),editing=false,draft,waiting,tabSolo=true
+try{
+ const saved=JSON.parse(localStorage.getItem('afk-controls-v1'))
+ if(Array.isArray(saved)&&saved.length===3&&saved.every(a=>Array.isArray(a)&&a.length===7&&a.every(validKey))&&new Set(saved[0]).size===7&&new Set(saved[1].concat(saved[2])).size===14)binds=saved
+}catch{}
+const keyText=k=>k.replace(/^Key|^Digit/,'').replace('Arrow','').replace('LeftShift','Shift L')
 function hints(){
  const el=document.querySelector('#controls')
- el.textContent=solo?'Move A / D · Jump W · Guard S · Punch J · Kick K · Special L or Space':'P1   A / D move · W jump · S guard · F punch · G kick · H special   |   P2   ← / → move · ↑ jump · ↓ guard · J punch · K kick · L special'
- if(ring)el.textContent+=' · 3 lives. Higher % launches farther. Double jump to recover. Guard + jump drops through. Pick up weapons and punch to swing 3 times.'
+ const row=i=>actions.map((a,j)=>a+' '+keyText(binds[i][j])).join(' · ')
+ el.textContent=solo?row(0):'P1 '+row(1)+' / P2 '+row(2)
+}
+function openKeys(){
+ if(editing||page<0)return
+ if(page===2&&!over&&!paused)pauseBtn.click()
+ keys.clear();editing=true;draft=binds.map(a=>a.slice());tabSolo=solo
+ keyPanel.hidden=false;renderKeys()
+}
+function renderKeys(){
+ waiting=null;keyHelp.textContent='Select a key, then press its replacement. Assigned keys swap places.'
+ keyGrid.replaceChildren()
+ const cols=tabSolo?[0]:[1,2]
+ keyGrid.style.gridTemplateColumns=tabSolo?'1fr 1fr':'1fr 1fr 1fr'
+ function cell(txt){const el=document.createElement('strong');el.textContent=txt;keyGrid.append(el)}
+ cell('Action');cols.forEach(i=>cell(['Solo','Player 1','Player 2'][i]))
+ actions.forEach((action,j)=>{
+   cell(action)
+   for(const i of cols){
+     const b=document.createElement('button');b.textContent=keyText(draft[i][j]);b.setAttribute('aria-label',action+' '+b.textContent)
+     b.onclick=()=>{renderKeys();waiting=[i,j];keyGrid.children[(j+1)*(cols.length+1)+1+cols.indexOf(i)].textContent='Press key…';keyHelp.textContent='Choose a letter, number, arrow, Shift, Space or punctuation. Esc cancels.'}
+     keyGrid.append(b)
+   }
+ })
+ tabOne.classList.toggle('on',tabSolo);tabTwo.classList.toggle('on',!tabSolo)
+}
+function closeKeys(save){
+ if(save){
+  binds=draft;hints()
+  try{localStorage.setItem('afk-controls-v1',JSON.stringify(binds))}catch{keyHelp.textContent='Applied for this session only. Browser storage unavailable. Choose Close.';return}
+ }
+ waiting=null;editing=false;keyPanel.hidden=true;keys.clear()
+}
+function bindEvent(e){
+ if(e.code==='Escape'){e.preventDefault?.();if(waiting)renderKeys();else closeKeys(false);return}
+ if(!waiting)return
+ e.preventDefault?.()
+ if(e.repeat||e.metaKey||e.altKey||e.ctrlKey||reserved.includes(e.code)||!validKey(e.code))return
+ const [i,j]=waiting,old=draft[i][j]
+ for(const n of i?[1,2]:[0]){
+   const other=draft[n].indexOf(e.code)
+   if(other!==-1)draft[n][other]=old
+ }
+ draft[i][j]=e.code;renderKeys()
+}
+const read=list=>list.map((s,j)=>keys.has(s)?'lrjbpks'[j]:'').join('')
+function primary(){
+ if(!solo)return read(binds[1])
+ let result=read(binds[0])
+ // Keep the original alternative keys unless the action was remapped.
+ for(const [code,j] of [['ArrowLeft',0],['ArrowRight',1],['ArrowUp',2],['ArrowDown',3],['KeyF',4],['KeyG',5],['KeyH',6],['KeyL',6]]){
+   if(keys.has(code)&&!binds[0].includes(code)&&binds[0][j]===defaults[0][j])result+='lrjbpks'[j]
+ }
+ return result
 }
 hints()
 go.onclick=begin;menu.onclick=select;mode.onclick=()=>{solo=!solo;keys.clear();hints();mode.textContent=solo?'VS CPU':'2 PLAYERS';mode.classList.toggle('on',!solo);if(page===1)show()}
 pauseBtn.onclick=()=>{if(page===2&&!over){paused=!paused;pauseBtn.textContent=paused?'Resume':'Pause'}}
-screenEl.onclick=e=>{if(page===0||over&&page===2)return begin();if(page===1){let r=screenEl.getBoundingClientRect(),cols=ring&&picks.length===2?4:3,x=(e.clientX-r.left)*1280/r.width*cols/3-15,y=((e.clientY-r.top)*720/r.height-61)/.91-95;if(x>=0&&y>=0&&x%420<403&&y%205<193)choose(Math.floor(x/420)+cols*Math.floor(y/205))}}
-onkeydown=e=>{if(e.code.startsWith('Arrow')||e.code==='Enter'||(page===2&&e.code==='Space'))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.code==='Enter')begin();if(e.code==='Escape')pauseBtn.click();if(/^Digit/.test(e.code))choose(e.code==='Digit0'?9:Number(e.code.slice(5))-1);if(e.code==='Minus')choose(10)}
+screenEl.onclick=e=>{if(page===-1)return leap();if(page===0||over&&page===2)return begin();if(page===1){let r=screenEl.getBoundingClientRect(),cols=ring&&picks.length===2?4:3,x=(e.clientX-r.left)*1280/r.width*cols/3-15,y=((e.clientY-r.top)*720/r.height-61)/.91-95;if(x>=0&&y>=0&&x%420<403&&y%205<193)choose(Math.floor(x/420)+cols*Math.floor(y/205))}}
+onkeydown=e=>{if(editing)return bindEvent(e);if(page===-1&&['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault?.();if(!e.repeat)leap();return}if((page===2&&binds.flat().includes(e.code))||e.code.startsWith('Arrow')||e.code==='Enter'||(page===2&&e.code==='Space'))e.preventDefault?.();keys.add(e.code);if(e.repeat)return;if(e.code==='Enter')begin();if(e.code==='Escape')pauseBtn.click();if(/^Digit/.test(e.code))choose(e.code==='Digit0'?9:Number(e.code.slice(5))-1);if(e.code==='Minus')choose(10)}
 onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();if(page===2&&!paused)pauseBtn.click()}
-const p1=['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH']
-const p2=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']
-const read=(list,alt)=>list.map((s,j)=>keys.has(s)||(alt&&keys.has(alt[j]))||(j===6&&list===p1&&keys.has('Space'))?'lrjbpks'[j]:'').join('')
 function cpuInput(){
 const cpu=P[1],gap=Math.abs(cpu.x-P[0].x)
 if(ring&&!cpu.st){
@@ -138,12 +276,13 @@ function titleFrame(ms){
  c.restore()
 }
 function loop(now){
+if(page===-1)loadingFrame(Math.min(.04,(now-last)/1000))
 if(page===0)titleFrame(now)
 
 acc+=Math.min(70,now-last);last=now
 while(acc>=1000/60){acc-=1000/60
 if(page!==2||paused||over)continue
-step([read(p1,solo?p2:null),solo?cpuInput():read(p2)])}
+step([primary(),solo?cpuInput():read(binds[2])])}
 if(page===2){const ui=over?'end':paused?'stop':'play';if(screenEl.className!==ui)screenEl.className=ui;arcade();if(over)document.querySelector("#classic").disabled=document.querySelector("#battle").disabled=false;if(over)label('ENTER FOR REMATCH',640,460,32);if(paused){box(0,0,1280,720,'#090b2288');label('PAUSED',640,380,78)}}
 requestAnimationFrame(loop)}
 requestAnimationFrame(loop)

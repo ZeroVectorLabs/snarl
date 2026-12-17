@@ -585,7 +585,7 @@ const heads=[
 [188,477,599,485,944,475,191,343,472,330,767,412,1073,355,1311,330,1555,351],
 [185,889,595,897,949,886,194,635,473,620,768,704,1070,645,1312,620,1551,645]]
 const fitted=new Map()
-function pose(p){
+function pose(p,assets=img){
 let {i,st,cd}=p,k=p.a===2,phase=k?7:6
 let a=st&&!p.guard?8:p.guard?5:cd?(cd>(k?20:14)||cd<(k?11:8)?phase:k?2:1):(ring?!p.ground:p.y)?7:p.walk?[0,3,0,4][Math.floor(t/7)%4]:0
 if(!st&&cd&&p.a===3){
@@ -601,7 +601,7 @@ if(i===1)X+=4; if([4,5,7].includes(i))Y+=3
 let size=alt?283:385,anchor=alt?[0,0,0,179,98,155,155,136,154][a]:[180,154,134][a]
 let base=alt?sh-3:[389,400,409,405,405,407,403,400,405][i]
 c.save();c.scale(w/size,h/size);c.translate(-anchor,-base)
-const sheet=img[(alt?21:9)+Math.floor(i/3)]
+const sheet=assets[(alt?21:9)+Math.floor(i/3)]
 if(i===4||i===6){
  // Keep the jaw and face intact, shorten only the collar band.
  const id=i*10+a
