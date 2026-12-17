@@ -1,0 +1,60 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Geo Gacer</title>
+<link rel=stylesheet href=leaflet.css><style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:0 22px 36px;background:#10151c;color:#fafafa;font:16px system-ui}header,nav,section,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:85px}strong{font:bold italic 27px system-ui;letter-spacing:-1.4px}em,#score,b{color:#cdfb69}small,b,#score{font:bold 13px monospace;letter-spacing:1px}button,a{font:bold 16px system-ui;color:inherit;border:1px solid #39414b;background:#202832;border-radius:13px;padding:16px;cursor:pointer;text-decoration:none;transition:.15s}button:enabled:hover,a:hover{border-color:#cdfb69;transform:translateY(-2px)}nav button{flex:1;padding:12px 0}nav small{margin-left:10px;color:#aab3bf}.active,.cta{background:#cdfb69;color:#14210e;border-color:transparent}.active small{color:#405229}article{position:relative;margin:20px 0;border-radius:22px;overflow:hidden;background:#f99470}article svg{display:block;width:100%;height:clamp(270px,32vw,355px)}article small,article a,#external{position:absolute;background:#10151ce8;left:20px;top:20px;padding:10px 15px;border-radius:24px;max-width:calc(100% - 40px)}article a{top:auto;bottom:20px;border:1px solid #ffffff66;padding:13px 19px}h1{font-size:clamp(21px,2.4vw,29px);margin:9px 0 20px;letter-spacing:-.6px}#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}#choices button{text-align:left;font-size:18px}i{font:14px monospace;background:#ffffff14;padding:6px 10px;border-radius:7px;margin-right:13px}section{margin-top:18px;flex-wrap:wrap}section button{padding:11px 16px}.yes{background:#254a38;border-color:#cdfb69}.no{background:#612f39;border-color:salmon}footer{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:24px}footer button{padding:9px 0;font:14px monospace}#msg{color:#ccd4de;flex:1}button:disabled{cursor:default} [hidden]{display:none}
+@media(max-width:650px){body{padding:0 12px 22px}nav{gap:4px}nav button{font-size:14px}nav small{display:block;margin:4px auto 0}footer{grid-template-columns:repeat(6,1fr)}#choices button{padding:13px 8px;font-size:15px}i{margin-right:6px;padding:4px}header{height:69px}strong{font-size:23px}}
+
+details{margin-top:16px;color:#ced8e3}summary{cursor:pointer;font-weight:600}
+input{padding:12px;border-radius:10px;width:min(100%,360px);font-size:16px}
+details button,#external{padding:10px;font-size:14px}
+#external[hidden]{display:none}#external{position:static;display:inline-block;margin-bottom:12px}
+iframe{width:100%;height:clamp(330px,55vh,620px);border:0;display:block}
+article.live :is(svg,small,#look){display:none}
+article.live{margin-bottom:8px;background:#202832}
+#walk{margin:12px 0;color:#ccd4de;font-size:14px}#resetView{padding:8px;font-size:14px}
+[hidden]{display:none!important}
+#menu{max-width:720px;margin:5vh auto}
+#menu h2{font-size:clamp(30px,5vw,48px);letter-spacing:-1.6px;margin:8px 0 25px}
+#menu button{display:flex;width:100%;align-items:center;gap:14px;margin:9px 0;text-align:left}
+#menu small{margin-left:auto}
+#menu i{letter-spacing:3px;color:var(--tone);margin:0;background:none}
+#ultimate{background:linear-gradient(112deg,#cafa70,#77e5c1);color:#10241a;flex-wrap:wrap}
+#ultimate span{width:100%;font-weight:500;font-size:14px}
+#back{padding:8px 12px}
+#bar{margin-bottom:14px}
+
+#map{height:clamp(345px,54vh,600px);border-radius:16px;margin-top:14px;cursor:crosshair;isolation:isolate}
+#map a{position:static;padding:0;background:white;color:#144763;border:0;border-radius:0;font:12px system-ui}
+#map .leaflet-control-zoom a{font:bold 22px monospace}
+
+
+#player{width:100%;max-width:340px;background:#202832;color:white;border:1px solid #57667b;margin:6px 0 10px;font-size:17px}
+table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:10px 5px;border-bottom:1px solid #364151}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}
+#submit:disabled{opacity:.5}
+#msg{min-width:175px}
+.pin span{display:block;background:#ff6654;border:3px solid white;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 7px #2228}
+.pin .actual{background:#08884c}
+</style>
+<header><strong><em>◎ GEO</em> GACER</strong><span id=score></span></header>
+<div id=menu>
+<b>WORLD TOUR</b>
+<h2>Choose your difficulty</h2>
+<label>Player name<br><input id=player maxlength=22 required placeholder="Enter your name" autocomplete=off></label>
+<div id=modes></div>
+<button id=ultimate>★ Ultimate Turns <small id=record></small><span>5 turns · One random city per difficulty, from Easy to Ultra. Score up to 25,000 points.</span></button>
+<h3>Leaderboard · This browser</h3>
+<table><thead><tr><th>Player</th><th>World Tour</th><th>Ultimate best</th></tr></thead><tbody></tbody></table>
+</div>
+<main hidden>
+<div class=row id=bar><button id=back>← Menu</button><b id=status></b></div>
+
+<details id=settings><summary>Street View settings</summary>
+<p id=storage>This browser remembers your Maps Embed API key on this site until you remove it or clear site data. The key is sent to Google for Street View.</p>
+<form><input type=password placeholder="Maps Embed API key" aria-label="Maps Embed API key" required autocomplete=off pattern="[A-Za-z0-9_-]{25,100}"> <button class=cta>Enable Street View</button> <button type=button id=forget>Remove key</button></form></details>
+<article><p id=setup style="color:#151921;padding:18px">Enter your Maps Embed API key in Street View settings to explore.</p></article><div hidden id=walk>Click a white arrow on the road to move. Drag to look around. <button id=resetView>↺ Return to start</button></div>
+<div class=row><b>DROP YOUR PIN</b><small id=progress></small></div>
+<div id=map aria-label="Guess map"></div>
+<section><span role=status id=msg></span><button class=cta id=submit disabled>Lock in guess</button><button class=cta id=next hidden>Next turn →</button></section>
+<details><summary>Distance scoring</summary><p>Within 1 km earns 5,000 points. At 10 km you get 4,800, at 100 km 4,000, at 500 km 3,000, at 2,000 km 1,500 and at 5,000 km 500. Points decrease smoothly between these distances and reach zero at 20,000 km. Your best score per level counts.</p></details>
+
+</main>
+<script src=leaflet.js></script><script src=places.js></script><script src=game.js></script></html>
