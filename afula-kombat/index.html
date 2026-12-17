@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{background:#080917;color:white;font:16px system-ui;margin:0;text-align:center}main{margin:auto;width:min(100%,1260px,148vh)}canvas{width:100%;display:block;cursor:pointer}button{background:#222443;border:1px solid #555577;color:white;font:bold 16px system-ui;padding:9px 15px;cursor:pointer;border-radius:5px}button:hover,button.on{color:#101025;background:#ffd355}nav{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:10px}footer{font-size:14px;color:#c4c6e5;padding:6px}b{color:#ffd355}
 </style><main><canvas id="arena" width="1280" height="720"></canvas>
 <nav><a style="color:#ffd355;padding:9px" href="../#games">← All games</a><button id="go">Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button></nav>
-<footer><b>P1</b> A D move · W jump · S guard · F punch · G kick · H special &nbsp; <b>P2</b> ← → move · ↑ jump · ↓ guard · J punch · K kick · L special<br>As Dekel against Ron, collect three biscuits and press special to call the dog. &nbsp; Esc pauses.</footer></main>
+<footer><span id="controls"></span><br>As Dekel against Ron, collect three biscuits and press special to call the dog. &nbsp; Esc pauses.</footer></main>
 <script src="engine.js"></script><script>
 const screenEl=document.querySelector('canvas'),keys=new Set(),places=['YAD LABANIM','ARLOZOROV','STATION PARK','WATER TOWER','HAEMEK PARK','STADIUM','BEIT SHALOM']
 let page=-1,solo=true,picks=[],paused=false,audioCtx,bot='',last=0,acc=0
@@ -12,7 +12,7 @@ sound=kind=>{if(!audioCtx)return;let o=audioCtx.createOscillator(),g=audioCtx.cr
 Promise.all(files.map(f=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(f);im.src=f}))).then(v=>{img=v;page=0;c.drawImage(img[13],0,0,1280,720);go.textContent='Press Start'}).catch(f=>go.textContent='Missing '+f)
 function select(){
 if(!img)return
-page=1;paused=false;picks=[];pauseBtn.textContent='Pause';show()
+go.hidden=true;page=1;paused=false;picks=[];pauseBtn.textContent='Pause';show()
 }
 function show(){
 box(0,0,1280,720,'#10112b');let stagePick=picks.length===2
@@ -23,20 +23,27 @@ c.save();c.beginPath();c.rect(x,y,403,193);c.clip()
 if(stagePick)c.drawImage(img[14+i],x,y,403,193)
 else{box(x,y,403,193,picks[0]===i?'#553149':'#272743');box(x,y,6,193,colors[i]);c.drawImage(img[i],x-14,y,226,339);label(moves[i],x+288,y+126,21,colors[i])}
 label((i+1)+'  '+(stagePick?places[i]:names[i]),x+(stagePick?202:282),y+(stagePick?162:90),34);c.restore()}
-go.textContent='Pick by click or number'
+
 }
 function choose(i){
 if(page!==1||i<0||i>=(picks.length===2?7:9))return
 if(picks.length===2){stage=i;fight()}else{picks.push(i);show()}
 }
-function fight(){page=2;paused=false;bot='';keys.clear();start(...picks,stage);go.textContent='Rematch';pauseBtn.textContent='Pause'}
-function begin(){audioCtx??=new AudioContext();audioCtx.resume();if(page===0)select();else if(page===2)fight()}
-go.onclick=begin;menu.onclick=select;mode.onclick=()=>{solo=!solo;mode.textContent=solo?'VS CPU':'2 PLAYERS';mode.classList.toggle('on',!solo)}
+function fight(){page=2;paused=false;bot='';keys.clear();start(...picks,stage);pauseBtn.textContent='Pause'}
+function begin(){audioCtx??=new AudioContext();audioCtx.resume();if(page===0)select();else if(page===2&&over)fight()}
+function hints(){
+ const el=document.querySelector('#controls')
+ el.textContent=solo?'Move A / D · Jump W · Guard S · Punch J · Kick K · Special L or Space':'P1   A / D move · W jump · S guard · F punch · G kick · H special   |   P2   ← / → move · ↑ jump · ↓ guard · J punch · K kick · L special'
+}
+hints()
+go.onclick=begin;menu.onclick=select;mode.onclick=()=>{solo=!solo;keys.clear();hints();mode.textContent=solo?'VS CPU':'2 PLAYERS';mode.classList.toggle('on',!solo)}
 pauseBtn.onclick=()=>{if(page===2&&!over){paused=!paused;pauseBtn.textContent=paused?'Resume':'Pause'}}
 screenEl.onclick=e=>{if(page===0||over&&page===2)return begin();if(page===1){let r=screenEl.getBoundingClientRect(),x=(e.clientX-r.left)*1280/r.width-15,y=(e.clientY-r.top)*720/r.height-95;if(x>=0&&y>=0&&x%420<403&&y%205<193)choose(Math.floor(x/420)+3*Math.floor(y/205))}}
-onkeydown=e=>{if(e.code.startsWith('Arrow'))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.code==='Enter')begin();if(e.code==='Escape')pauseBtn.click();if(/^Digit/.test(e.code))choose(Number(e.key)-1)}
+onkeydown=e=>{if(e.code.startsWith('Arrow')||e.code==='Enter'||(page===2&&e.code==='Space'))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.code==='Enter')begin();if(e.code==='Escape')pauseBtn.click();if(/^Digit/.test(e.code))choose(Number(e.key)-1)}
 onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();if(page===2&&!paused)pauseBtn.click()}
-const read=list=>list.map((s,j)=>keys.has(s)?'lrjbpks'[j]:'').join('')
+const p1=['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH']
+const p2=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']
+const read=(list,alt)=>list.map((s,j)=>keys.has(s)||(alt&&keys.has(alt[j]))||(j===6&&list===p1&&keys.has('Space'))?'lrjbpks'[j]:'').join('')
 function cpuInput(){
 const cpu=P[1],gap=cpu.x-P[0].x
 if(!t){cpu.attackAt=90;cpu.specialAt=300;bot=''}
@@ -62,8 +69,8 @@ function loop(now){
 acc+=Math.min(70,now-last);last=now
 while(acc>=1000/60){acc-=1000/60
 if(page!==2||paused||over)continue
-step([read(['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH']),solo?cpuInput():read(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL'])])}
-if(page===2){arcade();if(paused){box(0,0,1280,720,'#090b2288');label('PAUSED',640,380,78)}}
+step([read(p1,solo?p2:null),solo?cpuInput():read(p2)])}
+if(page===2){arcade();if(over)label('ENTER FOR REMATCH',640,460,32);if(paused){box(0,0,1280,720,'#090b2288');label('PAUSED',640,380,78)}}
 requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
 </script>
