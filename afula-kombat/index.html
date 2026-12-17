@@ -4,11 +4,25 @@
 </style><main><canvas id="arena" width="1280" height="720"></canvas>
 <nav><a style="color:#ffd355;padding:9px" href="../#games">← All games</a><button id="go">Loading…</button><button id="mode">VS CPU</button><button id="menu">Fighters</button><button id="pauseBtn">Pause</button></nav>
 <footer><span id="controls"></span><br>As Dekel against Ron, collect three biscuits and press special to call the dog. &nbsp; Esc pauses.</footer></main>
-<script src="engine.js?v=signature1"></script><script>
+<script src="engine.js?v=spirits2"></script><script>
 const screenEl=document.querySelector('canvas'),keys=new Set(),places=['YAD LABANIM','ARLOZOROV','STATION PARK','WATER TOWER','HAEMEK PARK','STADIUM','BEIT SHALOM']
 let page=-1,solo=true,picks=[],paused=false,audioCtx,bot='',last=0,acc=0
 c=screenEl.getContext('2d')
-sound=kind=>{if(!audioCtx)return;let o=audioCtx.createOscillator(),g=audioCtx.createGain(),s=audioCtx.currentTime;o.type='triangle';o.frequency.value=kind==='hit'?175:kind==='coin'?810:410;o.frequency.exponentialRampToValueAtTime(kind==='coin'?1400:40,s+.15);g.gain.setValueAtTime(.25,s);g.gain.exponentialRampToValueAtTime(.001,s+.2);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(s+.21)}
+sound=(kind,i)=>{if(!audioCtx)return;
+if(kind==='special'||kind==='release'){
+ const now=audioCtx.currentTime,base=[110,147,65,196,247,82,220,294,55][i],rise=kind==='special'
+ for(let j=0;j<3;j++){
+   const o=audioCtx.createOscillator(),g=audioCtx.createGain(),s=now+j*.045
+   o.type=j===1?'sine':'triangle'
+   o.frequency.value=base*(j+1)*(rise?.5:2)
+   o.frequency.exponentialRampToValueAtTime(rise?base*(j+1)*1.5:32+j*8,s+.35)
+   g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.13,s+.025)
+   g.gain.exponentialRampToValueAtTime(.001,s+.45)
+   o.connect(g);g.connect(audioCtx.destination);o.start(s);o.stop(s+.46)
+ }
+ return
+}
+let o=audioCtx.createOscillator(),g=audioCtx.createGain(),s=audioCtx.currentTime;o.type='triangle';o.frequency.value=kind==='hit'?175:kind==='coin'?810:410;o.frequency.exponentialRampToValueAtTime(kind==='coin'?1400:40,s+.15);g.gain.setValueAtTime(.25,s);g.gain.exponentialRampToValueAtTime(.001,s+.2);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(s+.21)}
 Promise.all(files.map(f=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(f);im.src=f}))).then(v=>{img=v;page=0;c.drawImage(img[13],0,0,1280,720);go.textContent='Press Start'}).catch(f=>go.textContent='Missing '+f)
 function select(){
 if(!img)return
