@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ink Relay · Levi’s World</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff6df radial-gradient(#eadfc8 1px,transparent 1px) 0 0/19px 19px;color:#271d3b;font:600 18px/1.4 system-ui;text-align:center}
+header{background:#271d3b;color:white;padding:12px;font-weight:900;letter-spacing:2px}
+header span{color:#ffbe41}
+main{width:min(94%,680px);margin:3vh auto}
+h1,h2{line-height:1.08;overflow-wrap:anywhere;letter-spacing:-.04em;margin:16px 0}
+h1{font-size:clamp(38px,7vw,68px);font-weight:1000}
+button,input,canvas,img,article{border:3px solid #271d3b;border-radius:16px;background:white;color:inherit;font:inherit;max-width:100%}
+button,input{padding:12px 16px;margin:5px;min-height:48px}
+button,article,img{box-shadow:0 5px #271d3b}
+button{background:#87eadc;font-weight:850;cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:none}
+button:disabled{opacity:.55}
+input{width:92%;text-align:center}
+article{margin:14px auto;padding:14px;overflow-wrap:anywhere}
+img{width:min(100%,430px)}
+canvas{display:block;width:min(100%,58vh);margin:10px auto;touch-action:none}
+small{display:block;margin:10px;letter-spacing:1px;text-transform:uppercase}
+a{color:inherit}
+#code{letter-spacing:.08em;background:#ffbe41;border-radius:12px;padding:12px}
+#status{color:#942345}
+#tools button{padding:6px;min-width:40px;min-height:40px;margin:4px;border-radius:30px}
+#tools .chosen{outline:3px solid #ffab00;outline-offset:1px}
+</style>
+<header>INK <span>➜</span> RELAY</header>
+<main><section></section><p role="alert" id="status"></p></main>
+<script src="peerjs.min.js"></script><script src="play.js"></script></html>

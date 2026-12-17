@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 400">
+<defs><pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2" fill="#31193b" opacity=".18"/></pattern></defs>
+<path fill="#ffb937" d="M0 0h740v400H0z"/><path fill="url(#dots)" d="M0 0h740v400H0z"/>
+<g stroke="#271d3b" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(-10 210 200)"><rect x="85" y="84" width="260" height="266" rx="22" fill="#271d3b"/><rect x="77" y="72" width="260" height="266" rx="22" fill="#fffaf0"/>
+<path fill="#ff7488" d="M130 212l-3-84 54 31q30-10 55 0l48-33-1 85c25 112-178 105-153 1Z"/>
+<path d="M170 202v13m74-13v13m-58 22q12 17 22 0 9 15 21 0m-80-5-40-5m40 22-39 8m154-25 39-6m-39 23 39 8" fill="none"/></g>
+<g transform="rotate(9 510 185)"><path fill="#271d3b" d="M420 105h219q44 0 44 44v100q0 44-44 44h-97l-67 56 7-56h-62q-44 0-44-44V149q0-44 44-44Z"/>
+<path fill="#87eadc" transform="translate(-7 -12)" d="M420 105h219q44 0 44 44v100q0 44-44 44h-97l-67 56 7-56h-62q-44 0-44-44V149q0-44 44-44Z"/>
+<path d="M438 166q8-42 57-27t-18 62m0 30v1m50-89v51m0 32v1m35-62q8-42 57-27t-18 62m0 30v1" stroke-width="19" fill="none"/></g>
+<path d="M306 192h61v-36l55 55-55 55v-36h-61Z" fill="#fff"/>
+</g></svg>
