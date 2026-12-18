@@ -193,12 +193,14 @@ let startingStreet
 async function findStreet(service,source,request){
  const [city,coords,country]=afula?['Afula',afulaStops[level],'Israel']:places[tier][level]
  const [lat,lng]=coords.split(',').map(Number)
- // Only look farther along nearby roads if the first credit gives away the answer.
- for(const [north,east] of [[0,0],[170,0],[0,-210],[-260,0],[0,320],[340,-250]]){
+ // Prefer Google street coverage to isolated photo spheres. Some cities
+ // only have connected routes from independent outdoor contributors.
+ for(const [north,east,official] of [[0,0,true],[0,0],[170,0],[0,-210],[-260,0],[0,320],[340,-250]]){
   const location={lat:lat+north/111320,lng:lng+east/(111320*Math.cos(lat*Math.PI/180))}
   let result
   try{
-   result=await service.getPanorama({location,radius:north||east?125:500,source})
+   result=await service.getPanorama({location,radius:north||east?150:500,
+    sources:official?[source.OUTDOOR,source.GOOGLE]:[source.OUTDOOR]})
   }catch(error){
    if(request!==streetRequest)return
    if(error==='ZERO_RESULTS'||error?.code==='ZERO_RESULTS')continue
@@ -206,7 +208,10 @@ async function findStreet(service,source,request){
   }
   if(request!==streetRequest)return
   const {data}=result
-  if(!revealsPlace(data.copyright,city,country))return data.location
+  const exit=data.links?.find(link=>link?.pano&&link.pano!==data.location.pano)
+  if(exit&&!revealsPlace(data.copyright,city,country)){
+   return {...data.location,heading:exit.heading??0}
+  }
  }
  throw Error('No suitable nearby panorama')
 }
@@ -218,13 +223,13 @@ async function unlabelledStreet(request){
  try{
   const {StreetViewService,StreetViewPanorama,StreetViewSource}=await mapsReady
   if(request!==streetRequest)return
-  const startLocation=startingStreet||await findStreet(new StreetViewService(),StreetViewSource.OUTDOOR,request)
+  const startLocation=startingStreet||await findStreet(new StreetViewService(),StreetViewSource,request)
   if(request!==streetRequest)return
   startingStreet=startLocation
   notice.hidden=true
   street.hidden=false
   const options={
-   pano:startLocation.pano,visible:true,pov:{heading:0,pitch:0},zoom:1,
+   pano:startLocation.pano,visible:true,pov:{heading:startLocation.heading,pitch:0},zoom:1,
    addressControl:false,showRoadLabels:false,linksControl:true,
    clickToGo:true,panControl:true,zoomControl:true,fullscreenControl:true
   }
