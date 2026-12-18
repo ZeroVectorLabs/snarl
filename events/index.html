@@ -6,80 +6,77 @@
 <title>Levi's Events</title>
 <meta name="description" content="Levi's Events: our calendar of plans, parties and get-togethers.">
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
 <style>
-/* Layout: same pill nav as Levi's World; month grid as the main panel with an "upcoming" rail beside it (stacks under on phones); add/edit in a dialog. Single bright light look. */
 :root{
-  color-scheme: light;
-  --bg:#fffaf0;
-  --ink:#24203f;
-  --soft:#5b5675;
-  --line:#efe3d0;
-  --card:#ffffff;
-  --orange:#ff7a00;
-  --blue:#1f6feb;
-  --today:#fff1de;
-  --display:"Fredoka", "Nunito", ui-rounded, system-ui, sans-serif;
-  --body:"Nunito", ui-rounded, system-ui, sans-serif;
-  --shadow:0 1px 2px rgba(36,32,63,.06), 0 14px 34px -16px rgba(36,32,63,.35);
+  color-scheme:dark;
+  --bg:#101116;
+  --ink:#fafafa;
+  --soft:#b4b5c1;
+  --line:#303138;
+  --card:#191a21;
+  --accent:#b8afff;
+  --today:#38334e;
+  --body:"Helvetica Neue",Arial,sans-serif;
+  --shadow:inset 0 0 0 1px var(--line);
   --spring:linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.100, 1.082 30.6%, 1.026 38.7%, 0.996 46.6%, 0.991 50.2%, 1.001 66.2%, 1);
 }
 @supports not (transition-timing-function: linear(0, 1)){ :root{ --spring:cubic-bezier(.34,1.56,.64,1) } }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);background-image:radial-gradient(rgba(36,32,63,.07) 1.2px, transparent 1.3px);background-size:22px 22px;color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding-inline:16px;padding-block:16px 40px}
-a{color:inherit}
+body{background:var(--bg);color:var(--ink);font:18px var(--body);padding-bottom:40px}
+a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
-.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
-
-nav{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 10px;border-radius:999px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--shadow)}
-.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:20px;padding-right:6px}
-.brand i{width:30px;height:30px;border-radius:50%;background:var(--orange);box-shadow:inset -7px -7px 0 var(--blue);display:block}
-.links{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.links a{font-weight:800;font-size:14px;text-decoration:none;padding:8px 14px;border-radius:999px}
-.links a:hover{background:#fff1de}
-.links a[aria-current="page"]{background:var(--ink);color:#fff}
-.links a:focus-visible,.brand:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.brand,.links a{white-space:nowrap}
-.links{flex-wrap:nowrap}
-@media (max-width:440px){nav{padding:6px 6px 6px 8px}.brand{font-size:17px;gap:8px}.brand i{width:26px;height:26px}.links{gap:2px}.links a{padding:8px 10px;font-size:13px}}
-
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:12px}
-.top h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,7vw,76px);line-height:.95;margin:0}
-.top h1 span{color:var(--orange)}
-.top p{margin:10px 0 0;color:var(--soft);font-weight:700;max-width:46ch}
+.wrap{width:min(89.5%,1320px);margin:auto}
+nav,.brand,.links,.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+nav{min-height:88px;border-bottom:1px solid var(--line);font-size:17px}
+.brand{font-size:26px;font-weight:700;letter-spacing:-1px;gap:9px}
+.links{gap:32px}
+.links [aria-current],a:hover,h1 span{color:var(--accent)}
+.links [aria-current]:before{content:"";display:inline-block;background:currentColor;border-radius:50%;width:9px;height:9px;margin-right:10px}
+.top{min-height:145px;flex-wrap:wrap;padding:24px 0}
+h1{font-size:clamp(44px,5vw,68px);letter-spacing:-.06em;font-weight:500;margin:0}
+@media(max-width:660px){
+  nav{min-height:70px;font-size:14px;flex-wrap:wrap;gap:8px;padding:10px 0}
+  .brand{font-size:19px;gap:6px}
+  .brand img{width:25px}
+  .links{gap:14px}
+  .links [aria-current]:before{display:none}
+  .layout .panel{padding:12px}
+  .panel .grid{gap:3px}
+  .panel .day{padding:2px}
+  .panel .dow{font-size:10px}
+}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:999px;border:0;cursor:pointer;transition:transform .5s var(--spring)}
 .btn:hover{transform:translateY(-2px)}
 .btn:active{transform:scale(.96);transition-duration:.12s}
-.btn:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
-.btn.primary{background:var(--blue);color:#fff;box-shadow:0 10px 24px -10px rgba(31,111,235,.7)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn.primary{background:var(--accent);color:var(--bg)}
 .btn.ghost{background:var(--card);box-shadow:var(--shadow)}
 .btn.danger{background:#fde8e6;color:#b4271d}
 
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
 @media (max-width:960px){.layout{grid-template-columns:1fr}}
-.panel{background:var(--card);border-radius:28px;box-shadow:var(--shadow);padding:18px;min-width:0}
+.panel{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px;min-width:0}
 
 .monthbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.monthbar h2{font-family:var(--display);font-weight:700;font-size:28px;margin:0;min-width:0}
+.monthbar h2{font-family:var(--body);font-weight:700;font-size:28px;margin:0;min-width:0}
 .nav-btns{display:flex;gap:6px}
 .icon{width:42px;height:42px;border-radius:50%;border:0;background:var(--bg);cursor:pointer;font-weight:800;font-size:18px;display:grid;place-items:center;transition:transform .4s var(--spring)}
 .icon:hover{transform:scale(1.08)}
-.icon:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.icon:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .pill{border:0;background:var(--bg);border-radius:999px;padding:0 16px;height:42px;font-weight:800;font-size:14px;cursor:pointer}
-.pill:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pill:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .dow{font-size:12px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:4px 0}
-.day{position:relative;min-height:104px;border-radius:16px;background:#fffcf6;border:2px solid transparent;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:left;min-width:0;transition:border-color .15s, transform .4s var(--spring)}
-.day:hover{border-color:#ffd8a8}
-.day:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.day{position:relative;min-height:104px;border-radius:16px;background:#262730;border:2px solid transparent;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:left;min-width:0;transition:border-color .15s, transform .4s var(--spring)}
+.day:hover{border-color:var(--accent)}
+.day:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .day.out{background:transparent;opacity:.45}
 .day.today{background:var(--today)}
 .day .n{font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
-.day.today .n{background:var(--orange);color:#fff}
+.day.today .n{background:var(--accent);color:var(--bg)}
 .ev{display:block;width:100%;font-size:12px;font-weight:800;line-height:1.25;padding:3px 7px;border-radius:8px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;text-align:left;cursor:pointer}
 .ev:focus-visible{outline:2px solid var(--ink)}
 .more{font-size:11px;font-weight:800;color:var(--soft);padding-left:4px}
@@ -93,17 +90,17 @@ nav{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:5;dis
 .dots{display:none;gap:3px;flex-wrap:wrap;justify-content:center}
 .dots i{width:6px;height:6px;border-radius:50%;display:block}
 
-.side h3{font-family:var(--display);font-weight:700;font-size:22px;margin:0 0 10px}
+.side h3{font-family:var(--body);font-weight:700;font-size:22px;margin:0 0 10px}
 .list{display:flex;flex-direction:column;gap:8px}
-.item{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:18px;background:#fffcf6;border:0;text-align:left;cursor:pointer;width:100%;transition:transform .4s var(--spring)}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:18px;background:#262730;border:0;text-align:left;cursor:pointer;width:100%;transition:transform .4s var(--spring)}
 .meeting{display:flex;align-items:center;gap:4px;min-width:0}
 .meeting .item{min-width:0}
-.editMeeting{padding:7px;color:#4149b4;font-weight:800;background:transparent;border:0;cursor:pointer}
+.editMeeting{padding:7px;color:var(--accent);font-weight:800;background:transparent;border:0;cursor:pointer}
 #dayList{padding:18px}
 .item:hover{transform:translateX(3px)}
-.item:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.item:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .date{border-radius:14px;padding:6px 0;text-align:center;line-height:1.05}
-.date b{display:block;font-family:var(--display);font-size:22px}
+.date b{display:block;font-family:var(--body);font-size:22px}
 .date small{font-size:11px;font-weight:800;text-transform:uppercase}
 .item strong{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item span{display:block;font-size:13px;color:var(--soft);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -111,37 +108,43 @@ nav{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:5;dis
 .note{margin:14px 0 0;font-size:12.5px;color:var(--soft);font-weight:700;line-height:1.5}
 
 /* dialog */
-dialog{border:0;border-radius:28px;padding:0;width:min(480px, calc(100vw - 32px));box-shadow:0 30px 70px -20px rgba(36,32,63,.5);color:var(--ink)}
+dialog{background:var(--card);border:0;border-radius:18px;padding:0;width:min(480px, calc(100vw - 32px));box-shadow:0 30px 70px -20px rgba(36,32,63,.5);color:var(--ink)}
 dialog::backdrop{background:rgba(36,32,63,.45)}
 dialog[open]{animation:pop .45s var(--spring)}
 @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 form{display:flex;flex-direction:column;gap:14px;padding:22px}
-form h2{font-family:var(--display);font-weight:700;font-size:26px;margin:0}
+form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
 .field{display:flex;flex-direction:column;gap:5px}
 .field label{font-size:13px;font-weight:800;color:var(--soft)}
 .field input,.field textarea{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;min-width:0}
 .field textarea{min-height:70px;resize:vertical}
-.field input:focus-visible,.field textarea:focus-visible{outline:none;border-color:var(--blue)}
+.field input:focus-visible,.field textarea:focus-visible{outline:none;border-color:var(--accent)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .colors{display:flex;gap:8px;flex-wrap:wrap}
 .colors label{position:relative;cursor:pointer}
 .colors input{position:absolute;opacity:0;inset:0;cursor:pointer}
 .colors span{display:block;width:34px;height:34px;border-radius:50%;border:3px solid transparent;transition:transform .35s var(--spring)}
 .colors input:checked + span{border-color:var(--ink);transform:scale(1.1)}
-.colors input:focus-visible + span{outline:3px solid var(--blue);outline-offset:2px}
+.colors input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
 .actions{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:4px}
 .actions div{display:flex;gap:10px;margin-left:auto}
-.err{color:#b4271d;font-weight:800;font-size:13px;margin:0}
+.err{color:#ffada5;font-weight:800;font-size:13px;margin:0}
 
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 24px);transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;font-weight:800;padding:12px 20px;border-radius:999px;transition:transform .5s var(--spring), visibility 0s .5s;z-index:20;visibility:hidden}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 24px);transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);font-weight:800;padding:12px 20px;border-radius:999px;transition:transform .5s var(--spring), visibility 0s .5s;z-index:20;visibility:hidden}
 .toast.show{transform:translateX(-50%) translateY(0);visibility:visible;transition-delay:0s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+.item .date,.ev{color:var(--bg)}
+.item strong{color:var(--ink)}
+.monthbar h2,.side h3{font-weight:500;letter-spacing:-.025em}
+.note,.item span,.empty{font-weight:400}
+.field input{min-width:0;width:100%}
+#dayList .btn{background:var(--line)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav aria-label="Main">
-    <a class="brand" href="../"><i aria-hidden="true"></i>Levi's World</a>
+    <a class="brand" href="../"><img src="../logo.svg" width="33" alt="">Levi's World</a>
     <div class="links">
       <a href="../#games">Games</a>
       <a href="./" aria-current="page">Levi's Events</a>
@@ -151,7 +154,7 @@ form h2{font-family:var(--display);font-weight:700;font-size:26px;margin:0}
   <div class="top">
     <div>
       <h1>Levi's <span>Events</span></h1>
-      <p>Our calendar for plans, parties and get-togethers. Tap a day to add an event.</p>
+
     </div>
     <button class="btn primary" id="addBtn" type="button">+ Add event</button>
   </div>
@@ -172,7 +175,7 @@ form h2{font-family:var(--display);font-weight:700;font-size:26px;margin:0}
     <aside class="panel side" aria-labelledby="upTitle">
       <h3 id="upTitle">Coming up</h3>
       <div class="list" id="upcoming"></div>
-      <p class="note">Events are saved in this browser for now. A shared online calendar with reminders is coming later.</p>
+      <p class="note">Tap a day to add an event. Your calendar is saved in this browser.</p>
     </aside>
   </div>
 </div>
