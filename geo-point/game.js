@@ -89,6 +89,8 @@ function menu(result){
  $('#cityBest').textContent='BEST '+(player.afulaBest||0).toLocaleString()+' / 10,000'
  $('main').hidden=true
  $('article').querySelector('iframe')?.remove()
+ streetRequest++
+ streetView?.setVisible(false)
  $('#menu').hidden=false
  window.scrollTo(0,0)
  $('#menu h2').textContent=result||'Choose your challenge'
@@ -145,17 +147,82 @@ function stats(){
 }
 const localGame=location.hostname!=='levi69.org'
 $('#settings').hidden=!localGame
-// Public browser key restricted to https://levi69.org/* and Maps Embed API.
+// Public browser key restricted to https://levi69.org/* and the Maps JavaScript and Embed APIs.
 let mapsKey=localGame?'':'AIzaSyAij73lxs7O3TbG33PU9Nn3AY3FrZWUy30'
 if(localGame)try{
  mapsKey=localStorage.mapsKey||sessionStorage.mapsKey||''
  if(mapsKey)localStorage.mapsKey=mapsKey
  sessionStorage.removeItem('mapsKey')
 }catch{ $('#storage').textContent='Storage unavailable. Your key may only work until reload.' }
+let streetRequest=0, streetView, mapsReady
+function loadMaps(key){
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src='https://maps.googleapis.com/maps/api/js?'+new URLSearchParams({key,v:'weekly'})
+  script.async=true
+  script.onload=()=>{
+   if(window.google?.maps?.importLibrary)resolve(google.maps.importLibrary('streetView'))
+   else reject(new Error('Maps unavailable'))
+  }
+  script.onerror=reject
+  document.head.append(script)
+ })
+}
+// Reuse one panorama per page, including resets and subsequent games.
+let authFailed=false
+function streetUnavailable(){
+ stopClock()
+ $('#street').hidden=true
+ $('#openMap').disabled=true
+ $('#setup').hidden=false
+ $('#setup').textContent='Street View unavailable. The daily limit may have been reached. Try again later. Your score is unchanged.'
+}
+window.gm_authFailure=()=>{
+ authFailed=true
+ streetRequest++
+ streetUnavailable()
+}
+async function unlabelledStreet(request){
+ const street=$('#street'), notice=$('#setup')
+ notice.hidden=false
+ notice.textContent='Finding a nearby street…'
+ street.hidden=true
+ try{
+  const {StreetViewService,StreetViewPanorama,StreetViewSource}=await mapsReady
+  if(request!==streetRequest)return
+  const [lat,lng]=(afula?afulaStops[level]:places[tier][level][1]).split(',').map(Number)
+  const {data}=await new StreetViewService().getPanorama({
+   location:{lat,lng},radius:500,source:StreetViewSource.OUTDOOR
+  })
+  if(request!==streetRequest)return
+  notice.hidden=true
+  street.hidden=false
+  const options={
+   pano:data.location.pano,visible:true,pov:{heading:0,pitch:0},zoom:1,
+   addressControl:false,showRoadLabels:false,linksControl:true,
+   clickToGo:true,panControl:true,zoomControl:true,fullscreenControl:true
+  }
+  if(streetView)streetView.setOptions(options)
+  else streetView=new StreetViewPanorama(street,options)
+  if(request!==streetRequest||authFailed)return false
+  return true
+ }catch{
+  if(request!==streetRequest)return
+  streetUnavailable()
+  return false
+ }
+}
 function panorama(){
+ const request=++streetRequest
  const box=$('article')
  box.querySelector('iframe')?.remove()
- box.classList.toggle('live',!!mapsKey)
+ box.classList.toggle('live',!!mapsKey||!!mapsReady)
+ if(!localGame){
+  if(authFailed){streetUnavailable();return Promise.resolve(false)}
+  mapsReady??=loadMaps(mapsKey)
+  $('#walk').hidden=false
+  return unlabelledStreet(request)
+ }
  $('#walk').hidden=!mapsKey
  $('#setup').hidden=!!mapsKey
  if(!mapsKey)$('#settings').open=true
@@ -169,7 +236,10 @@ function panorama(){
  })
  box.append(frame)
 }
-$('#resetView').onclick=panorama
+$('#resetView').onclick=()=>{
+ if(!localGame&&$('#openMap').disabled)start(tier,level)
+ else panorama()
+}
 function configure(key){
  mapsKey=key
  try{
@@ -192,12 +262,19 @@ function start(t,l){
  tier=t;level=l;done=false;
  const id=t*12+l,[city,coords,country]=afula?['Afula',afulaStops[l],'Israel']:places[t][l]
  stats()
- panorama()
-
+ stopClock()
  $('#next').hidden=true
-
- prepareMap(id,city,country,coords)
+ $('#openMap').disabled=!localGame
  window.scrollTo(0,0)
+ const readyView=panorama()
+ if(localGame)return prepareMap(id,city,country,coords)
+ const request=streetRequest
+ for(const clock of clocks)clock.textContent='--:--'
+ readyView.then(loaded=>{
+  if(!loaded||request!==streetRequest||authFailed)return
+  $('#openMap').disabled=false
+  prepareMap(id,city,country,coords)
+ })
 }
 const bands=[[1,5000],[10,4800],[100,4000],[500,3000],[2000,1500],[5000,500],[20000,0]]
 const cityBands=[[0.025,2000],[0.1,1800],[0.25,1500],[0.5,1100],[1,700],[2,300],[5,0]]
