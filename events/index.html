@@ -142,7 +142,7 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
 .eventActions{display:flex;flex-wrap:wrap;gap:10px}
 #discordBtn{background:#5159d9;color:white}
 #discordHint{font-size:14px;line-height:1.4;color:var(--soft)}
-@media(max-width:480px){.eventActions{width:100%}.eventActions button{flex:auto;font-size:14px;padding:12px}}
+@media(max-width:480px){.eventActions{width:100%}.eventActions .btn{flex:auto;font-size:14px;padding:12px}}
 </style>
 </head>
 <body>
@@ -161,7 +161,7 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
 
     </div>
     <div class="eventActions">
-      <a class="btn ghost" id="voiceInvite" hidden target="_blank" rel="noopener noreferrer">Join Discord ↗</a>
+      <a class="btn ghost" id="voiceInvite" href="https://discord.gg/Zn3UPPU4Eu" target="_blank" rel="noopener noreferrer" title="Join the Levi Events voice room on Levis">Join Discord ↗</a>
       <button class="btn primary" id="addBtn" type="button">+ Add event</button>
       <button class="btn" id="discordBtn" type="button">+ Discord meeting</button>
     </div>
@@ -208,7 +208,7 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
     <small hidden id="remoteNote">Edits and deletions here affect this browser only. Update the meeting in Discord too.</small>
     <div class="field"><label for="fDiscord">Discord meeting link (optional)</label>
       <input id="fDiscord" type="url" placeholder="https://discord.gg/…" aria-describedby="discordHint">
-      <small id="discordHint">Use a voice invite for guests. Saving a link adds it to this browser only.</small>
+      <small id="discordHint">The Levi Events voice room is open to anyone with the invite. Saving a link adds it to this browser only.</small>
     </div>
     <button type="button" class="btn ghost" hidden id="copyInvite">Copy conversation link</button>
     <div class="field"><label for="fNotes">Notes (optional)</label><textarea id="fNotes" maxlength="400" placeholder="Who's coming, what to bring…"></textarea></div>
@@ -365,15 +365,7 @@ COLORS.forEach((c, i) => {
   $('colors').appendChild(l);
 });
 const dlg = $('dlg');
-// A shared invite stays in the URL fragment, outside the public calendar source.
-const inviteCode = new URLSearchParams(location.hash.slice(1)).get('invite');
-const sharedRoom = inviteCode && /^[A-Za-z0-9_-]{2,64}$/.test(inviteCode)
-  ? 'https://discord.gg/' + inviteCode : '';
-if (sharedRoom){
-  $('voiceInvite').href = sharedRoom;
-  $('voiceInvite').hidden = false;
-  $('voiceInvite').title = sharedRoom;
-}
+const sharedRoom = $('voiceInvite').href;
 const schedulingEndpoint = 'https://levi-discord-events.avijw96.workers.dev';
 let schedulerReady = false;
 fetch(schedulingEndpoint)
