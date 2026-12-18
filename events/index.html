@@ -142,6 +142,9 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
 .eventActions{display:flex;flex-wrap:wrap;gap:10px}
 #discordHint{font-size:14px;line-height:1.4;color:var(--soft)}
 @media(max-width:480px){.eventActions{width:100%}.eventActions .btn{flex:auto;font-size:14px;padding:12px}}
+#attachDiscord,#joinMeeting{background:#5159d9;color:#fff}
+#meetingLinks{display:flex;gap:8px;flex-wrap:wrap}
+#meetingLinks .btn{flex:auto}
 </style>
 </head>
 <body>
@@ -196,6 +199,11 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
       <div class="field"><label for="fTime">Time (optional)</label><input id="fTime" type="time"></div>
     </div>
     <div class="field"><label for="fPlace">Where (optional)</label><input id="fPlace" maxlength="80" placeholder="e.g. Rehovot" autocomplete="off"></div>
+    <button type="button" class="btn" id="attachDiscord">+ Add Discord</button>
+    <div id="meetingLinks" hidden>
+      <a class="btn" id="joinMeeting" target="_blank" rel="noopener noreferrer">Join meeting ↗</a>
+      <button class="btn ghost" type="button" id="removeMeeting">Remove link</button>
+    </div>
     <div id="publishBox" hidden>
       <label><input type="checkbox" id="publish"> Schedule in Discord on save</label>
       <div id="organizer" hidden>
@@ -364,14 +372,14 @@ COLORS.forEach((c, i) => {
 });
 const dlg = $('dlg');
 const schedulingEndpoint = 'https://levi-discord-events.avijw96.workers.dev';
-let schedulerReady = false;
+let schedulerReady = false, linkChoiceMade = false;
 fetch(schedulingEndpoint)
   .then(response => response.ok && response.json())
   .then(data => {
     schedulerReady = data?.ready === true;
     if (schedulerReady && dlg.open && !editing){
       $('publishBox').hidden = false;
-      if (!$('fDiscord').value && !$('fTitle').value){
+      if (!$('fDiscord').value && !$('fTitle').value && !linkChoiceMade){
         $('publish').checked = true;
         $('publish').onchange();
       }
@@ -381,14 +389,33 @@ $('publish').onchange = () => {
   $('organizer').hidden = !$('publish').checked;
   $('fTime').labels[0].textContent = $('publish').checked ? 'Time (required)' : 'Time (optional)';
   $('fDiscord').parentElement.hidden = $('publish').checked;
-  $('copyInvite').hidden = $('publish').checked || !discordLink($('fDiscord').value);
+  syncCopy();
 };
 dlg.addEventListener('close', () => { $('organizerKey').value = ''; });
 dlg.addEventListener('cancel', ev => { if ($('saveBtn').disabled) ev.preventDefault(); });
 function syncCopy(){
-  $('copyInvite').hidden = !discordLink($('fDiscord').value);
+  const link = discordLink($('fDiscord').value);
+  $('attachDiscord').hidden = !!link;
+  $('meetingLinks').hidden = !link;
+  if (link) $('joinMeeting').href = link;
+  else $('joinMeeting').removeAttribute('href');
+  $('copyInvite').hidden = !link || $('publish').checked;
   $('copyInvite').textContent = 'Copy Discord link';
 }
+$('attachDiscord').onclick = () => {
+  $('fDiscord').value = $('voiceInvite').href;
+  // Guests can attach the room link without publishing to the server.
+  if (!$('organizerKey').value) $('publish').checked = false;
+  $('publish').onchange();
+  $('joinMeeting').focus();
+};
+$('removeMeeting').onclick = () => {
+  linkChoiceMade = true;
+  $('fDiscord').value = '';
+  $('publish').checked = false;
+  $('publish').onchange();
+  $('attachDiscord').focus();
+};
 $('fDiscord').oninput = syncCopy;
 $('copyInvite').onclick = async () => {
   const link = discordLink($('fDiscord').value);
@@ -402,6 +429,7 @@ $('copyInvite').onclick = async () => {
   }
 };
 function fill(e){
+  linkChoiceMade = false;
   $('fDiscord').required = false;
   $('fDiscord').labels[0].textContent = 'Discord meeting link (optional)';
   $('publishBox').hidden = !schedulerReady || !!editing;
