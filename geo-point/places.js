@@ -56,7 +56,7 @@ Ronda|36.755,-5.151|Spain
 Oamaru|-45.075,170.963|New Zealand
 Lund|55.728,13.174|Sweden
 Puebla|19.012,-98.227|Mexico
-Maribor|46.531,15.616|Slovenia
+Maribor|46.5346,15.6208|Slovenia
 Inverness|57.453,-4.248|Scotland
 Ushuaia|-54.816,-68.36|Argentina`
 ].map(group=>group.split('\n').map(line=>line.split('|')))
