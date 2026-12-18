@@ -1,6 +1,6 @@
 # Discord scheduling
 
-Create a bot in the Discord Developer Portal and install it on the intended server. Grant View Channel, Connect and Create Events in the chosen voice channel. Give attendees View Channel and Connect. Copy the channel link to obtain the guild and channel IDs.
+Create a bot in the Discord Developer Portal and install it on the intended server. Use a dedicated server for guests. Grant Create Invite, View Channel, Connect and Create Events in the chosen voice channel. Give attendees View Channel and Connect. Copy the channel link to obtain the guild and channel IDs.
 
 From this directory, sign in with Wrangler and configure the Worker. Use a separate high-entropy random organizer key shared only with trusted organizers. Enter values at the prompts. Never commit them.
 

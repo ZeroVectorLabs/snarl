@@ -20,6 +20,17 @@ export default {
     const start = Date.parse(input?.start);
     if (!name || name.length > 80 || !(start > Date.now())) return reply(400);
     try {
+      // Request a reusable invite before publishing so a permission failure
+      // cannot leave a scheduled event without a guest link.
+      const invite = await fetch('https://discord.com/api/v10/channels/' + CHANNEL_ID + '/invites', {
+        method:'POST',
+        headers:{Authorization:'Bot ' + BOT_TOKEN, 'Content-Type':'application/json'},
+        body:JSON.stringify({max_age:0, max_uses:0, unique:false})
+      });
+      if (!invite.ok) return reply(502, {error:'invite'});
+      const {code, guild, expires_at} = await invite.json();
+      if (!code || !/^[\w-]+$/.test(code) || guild?.id !== GUILD_ID || expires_at)
+        return reply(502, {error:'invite'});
       const response = await fetch('https://discord.com/api/v10/guilds/' + GUILD_ID + '/scheduled-events', {
         method:'POST',
         headers:{Authorization:'Bot ' + BOT_TOKEN, 'Content-Type':'application/json'},
@@ -29,7 +40,7 @@ export default {
       if (!response.ok) return reply(response.status === 429 ? 429 : 502);
       const event = await response.json();
       if (!/^\d{16,20}$/.test(event.id)) return reply(502);
-      return reply(201, {link:'https://discord.com/events/' + GUILD_ID + '/' + event.id});
+      return reply(201, {link:'https://discord.gg/' + code, event:'https://discord.com/events/' + GUILD_ID + '/' + event.id});
     } catch { return reply(502); }
   }
 };

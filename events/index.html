@@ -194,7 +194,7 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
       <label><input type="checkbox" id="publish"> Schedule in Discord on save</label>
       <div id="organizer" hidden>
         <div class="field"><label for="organizerKey">Organizer key</label><input type="password" autocomplete="off" id="organizerKey"></div>
-        <small>Shares the title and start time with the server. Time uses this device’s time zone. Manage changes and cancellations in Discord.</small>
+        <small>Shares the title and start time with the server. Anyone with the invite can join the server and its shared voice room. Time uses this device’s time zone. Manage changes and cancellations in Discord.</small>
       </div>
     </div>
     <small hidden id="remoteNote">Edits and deletions here affect this browser only. Update the meeting in Discord too.</small>
@@ -202,6 +202,7 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
       <input id="fDiscord" type="url" placeholder="https://discord.gg/…" aria-describedby="discordHint">
       <small id="discordHint">Paste a Discord invite, voice channel or event link. Tap the saved event to open Discord.</small>
     </div>
+    <button type="button" class="btn ghost" hidden id="copyInvite">Copy conversation link</button>
     <div class="field"><label for="fNotes">Notes (optional)</label><textarea id="fNotes" maxlength="400" placeholder="Who's coming, what to bring…"></textarea></div>
     <div class="field"><span style="font-size:13px;font-weight:800;color:var(--soft)" id="colLbl">Color</span><div class="colors" id="colors" role="radiogroup" aria-labelledby="colLbl"></div></div>
     <p class="err" id="err" hidden></p>
@@ -363,7 +364,17 @@ $('publish').onchange = () => {
 };
 dlg.addEventListener('close', () => { $('organizerKey').value = ''; });
 dlg.addEventListener('cancel', ev => { if ($('saveBtn').disabled) ev.preventDefault(); });
+$('copyInvite').onclick = async () => {
+  const link = discordLink($('fDiscord').value);
+  if (!link) return;
+  try {
+    await navigator.clipboard.writeText(link);
+    $('copyInvite').textContent = 'Link copied';
+  } catch { $('fDiscord').select(); }
+};
 function fill(e){
+  $('copyInvite').hidden = !discordLink(e.discord);
+  $('copyInvite').textContent = 'Copy conversation link';
   $('publishBox').hidden = !schedulingEndpoint || !!editing;
   $('publish').checked = false;
   $('publish').onchange();
@@ -408,6 +419,8 @@ $('form').addEventListener('submit', async ev => {
         body:JSON.stringify({name:title, start:start.toISOString()})
       });
       if (response.status === 401) return fail('Check your organizer key.');
+      if (response.status === 502 && (await response.json()).error === 'invite')
+        return fail('Discord could not create the voice invite. Check invite permissions. No event was scheduled.');
       if (response.ok) discord = discordLink((await response.json()).link);
     } catch {} finally { controls.forEach(el => el.disabled = false); }
     if (!discord) return fail('Could not confirm creation. Check Discord before retrying to avoid a duplicate.');
@@ -418,7 +431,22 @@ $('form').addEventListener('submit', async ev => {
   const ok = store.save(events);
   closeDlg();
   const d = parse(date); view = new Date(d.getFullYear(), d.getMonth(), 1);
-  render(); toast(ok ? (publish ? 'Scheduled in Discord' : editing ? 'Event updated' : 'Event added') : 'Saved for this visit only. This browser blocks storage.');
+  render();
+  if (publish){
+    const share = document.createElement('dialog');
+    share.innerHTML = '<form method="dialog"><h2>Scheduled in Discord</h2><label class="field">Conversation link<input readonly></label><small>Anyone with this link can join the server. All meetings use the same voice room.</small><button class="btn primary" type="button">Copy link</button><button class="btn ghost">Done</button></form>';
+    const input = share.querySelector('input'), copy = share.querySelector('button');
+    input.value = discord;
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(discord); copy.textContent = 'Link copied'; }
+      catch { input.select(); }
+    };
+    share.onclose = () => share.remove();
+    document.body.append(share);
+    share.showModal();
+    if (ok) return;
+  }
+  toast(ok ? (publish ? 'Scheduled in Discord' : editing ? 'Event updated' : 'Event added') : 'Saved for this visit only. This browser blocks storage.');
 });
 let delArmed = false;
 $('delBtn').onclick = () => {
