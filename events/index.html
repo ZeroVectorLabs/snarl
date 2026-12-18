@@ -139,6 +139,10 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
 .note,.item span,.empty{font-weight:400}
 .field input{min-width:0;width:100%}
 #dayList .btn{background:var(--line)}
+.eventActions{display:flex;flex-wrap:wrap;gap:10px}
+#discordBtn{background:#5159d9;color:white}
+#discordHint{font-size:14px;line-height:1.4;color:var(--soft)}
+@media(max-width:480px){.eventActions{width:100%}.eventActions button{flex:auto;font-size:14px;padding:12px}}
 </style>
 </head>
 <body>
@@ -156,7 +160,11 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
       <h1>Levi's <span>Events</span></h1>
 
     </div>
-    <button class="btn primary" id="addBtn" type="button">+ Add event</button>
+    <div class="eventActions">
+      <a class="btn ghost" id="voiceInvite" hidden target="_blank" rel="noopener noreferrer">Join Discord ↗</a>
+      <button class="btn primary" id="addBtn" type="button">+ Add event</button>
+      <button class="btn" id="discordBtn" type="button">+ Discord meeting</button>
+    </div>
   </div>
 
   <div class="layout">
@@ -200,7 +208,7 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
     <small hidden id="remoteNote">Edits and deletions here affect this browser only. Update the meeting in Discord too.</small>
     <div class="field"><label for="fDiscord">Discord meeting link (optional)</label>
       <input id="fDiscord" type="url" placeholder="https://discord.gg/…" aria-describedby="discordHint">
-      <small id="discordHint">Paste a Discord invite, voice channel or event link. Tap the saved event to open Discord.</small>
+      <small id="discordHint">Use a voice invite for guests. Saving a link adds it to this browser only.</small>
     </div>
     <button type="button" class="btn ghost" hidden id="copyInvite">Copy conversation link</button>
     <div class="field"><label for="fNotes">Notes (optional)</label><textarea id="fNotes" maxlength="400" placeholder="Who's coming, what to bring…"></textarea></div>
@@ -357,30 +365,56 @@ COLORS.forEach((c, i) => {
   $('colors').appendChild(l);
 });
 const dlg = $('dlg');
-const schedulingEndpoint = '';
+// A shared invite stays in the URL fragment, outside the public calendar source.
+const inviteCode = new URLSearchParams(location.hash.slice(1)).get('invite');
+const sharedRoom = inviteCode && /^[A-Za-z0-9_-]{2,64}$/.test(inviteCode)
+  ? 'https://discord.gg/' + inviteCode : '';
+if (sharedRoom){
+  $('voiceInvite').href = sharedRoom;
+  $('voiceInvite').hidden = false;
+  $('voiceInvite').title = sharedRoom;
+}
+const schedulingEndpoint = 'https://levi-discord-events.avijw96.workers.dev';
+let schedulerReady = false;
+fetch(schedulingEndpoint)
+  .then(response => response.ok && response.json())
+  .then(data => {
+    schedulerReady = data?.ready === true;
+    if (schedulerReady && dlg.open && !editing) $('publishBox').hidden = false;
+  }).catch(() => {});
 $('publish').onchange = () => {
   $('organizer').hidden = !$('publish').checked;
   $('fDiscord').parentElement.hidden = $('publish').checked;
+  $('copyInvite').hidden = $('publish').checked || !discordLink($('fDiscord').value);
 };
 dlg.addEventListener('close', () => { $('organizerKey').value = ''; });
 dlg.addEventListener('cancel', ev => { if ($('saveBtn').disabled) ev.preventDefault(); });
+function syncCopy(){
+  $('copyInvite').hidden = !discordLink($('fDiscord').value);
+  $('copyInvite').textContent = 'Copy Discord link';
+}
+$('fDiscord').oninput = syncCopy;
 $('copyInvite').onclick = async () => {
   const link = discordLink($('fDiscord').value);
   if (!link) return;
   try {
     await navigator.clipboard.writeText(link);
     $('copyInvite').textContent = 'Link copied';
-  } catch { $('fDiscord').select(); }
+  } catch {
+    $('fDiscord').select();
+    $('copyInvite').textContent = 'Link selected — copy manually';
+  }
 };
 function fill(e){
-  $('copyInvite').hidden = !discordLink(e.discord);
-  $('copyInvite').textContent = 'Copy conversation link';
-  $('publishBox').hidden = !schedulingEndpoint || !!editing;
+  $('fDiscord').required = false;
+  $('fDiscord').labels[0].textContent = 'Discord meeting link (optional)';
+  $('publishBox').hidden = !schedulerReady || !!editing;
   $('publish').checked = false;
   $('publish').onchange();
   $('remoteNote').hidden = !e.scheduled;
   $('fTitle').value = e.title || ''; $('fDate').value = e.date || iso(today); $('fTime').value = e.time || '';
   $('fDiscord').value = e.discord || '';
+  syncCopy();
   $('fPlace').value = e.place || ''; $('fNotes').value = e.notes || '';
   ($('col-' + (e.color || 'orange')) || $('col-orange')).checked = true;
   $('err').hidden = true;
@@ -398,7 +432,7 @@ $('form').addEventListener('submit', async ev => {
   if ($('saveBtn').disabled) return;
   const publish = !editing && schedulingEndpoint && $('publish').checked;
   let discord = publish ? '' : discordLink($('fDiscord').value);
-  if (!publish && $('fDiscord').value.trim() && !discord){
+  if (!publish && ($('fDiscord').required || $('fDiscord').value.trim()) && !discord){
     $('err').textContent = 'Use a Discord invite, channel or event link starting with https://discord.gg/ or https://discord.com/';
     $('err').hidden = false;
     $('fDiscord').focus();
@@ -460,6 +494,16 @@ let tt;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2200); }
 
 $('addBtn').onclick = () => openNew(iso(view.getMonth() === today.getMonth() && view.getFullYear() === today.getFullYear() ? today : view));
+$('discordBtn').onclick = () => {
+  $('addBtn').click();
+  $('dlgTitle').textContent = 'New Discord meeting';
+  $('fDiscord').value = sharedRoom;
+  syncCopy();
+  $('publish').checked = schedulerReady;
+  $('publish').onchange();
+  $('fDiscord').required = true;
+  $('fDiscord').labels[0].textContent = 'Discord meeting link (required)';
+};
 $('prevBtn').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); };
 $('nextBtn').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); };
 $('todayBtn').onclick = () => { view = new Date(today.getFullYear(), today.getMonth(), 1); render(); };

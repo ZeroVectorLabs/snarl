@@ -27,3 +27,8 @@ assert.equal(calls,2);
 globalThis.fetch = async () => { calls++; return new Response(null,{status:403}); };
 assert.equal((await send('key','2099-01-01')).status,502);
 assert.equal(calls,3);
+const status = bindings => worker.fetch(new Request('https://worker.example/', {
+  headers:{Origin:'https://levi69.org'}
+}),bindings);
+assert.deepEqual(await (await status({})).json(),{ready:false});
+assert.deepEqual(await (await status(env)).json(),{ready:true});

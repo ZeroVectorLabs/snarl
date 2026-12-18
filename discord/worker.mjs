@@ -2,7 +2,7 @@ const origin = 'https://levi69.org';
 const headers = {
   'Access-Control-Allow-Origin': origin,
   'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Cache-Control': 'no-store',
 };
 
@@ -11,9 +11,12 @@ export default {
     const reply = (status, data = {}) => Response.json(data, {status, headers});
     if (request.headers.get('Origin') !== origin) return reply(403);
     if (request.method === 'OPTIONS') return new Response(null, {headers});
-    if (request.method !== 'POST') return reply(405);
+
     const {BOT_TOKEN, ORGANIZER_KEY, GUILD_ID, CHANNEL_ID} = env;
-    if (!BOT_TOKEN || !ORGANIZER_KEY || ![GUILD_ID, CHANNEL_ID].every(id => /^\d{16,20}$/.test(id))) return reply(503);
+    const ready = !!BOT_TOKEN && !!ORGANIZER_KEY && [GUILD_ID, CHANNEL_ID].every(id => /^\d{16,20}$/.test(id));
+    if (request.method === 'GET') return reply(200,{ready});
+    if (request.method !== 'POST') return reply(405);
+    if (!ready) return reply(503);
     if (request.headers.get('Authorization') !== 'Bearer ' + ORGANIZER_KEY) return reply(401);
     const input = await request.json().catch(() => null);
     const name = typeof input?.name === 'string' && input.name.trim();
