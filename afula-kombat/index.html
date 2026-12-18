@@ -33,6 +33,7 @@ canvas.play~nav #guide{top:auto;bottom:1%;right:10%}
 <button id="tabTwo" onclick="tabSolo=false;renderKeys()">2 Players</button>
 <p id="keyHelp"></p><div id="keyGrid"></div>
 <p>Esc pauses · Enter starts or rematches · Click or use numbers to select</p>
+<p>Hold Down (Guard) + Punch or Kick for a low strike on the ground</p>
 <p>Platform Battle · Jump twice to recover · Guard + Jump drops through · Punch swings a pickup</p>
 <p>Dekel vs Ron · Collect three treats and use Special to call the dog</p>
 <button onclick="draft=defaults.map(a=>a.slice());renderKeys()">Defaults</button>
@@ -40,7 +41,7 @@ canvas.play~nav #guide{top:auto;bottom:1%;right:10%}
 <button class="on" onclick="closeKeys(true)">Save keys</button>
 </section>
 </main>
-<script src="engine.js?v=9608d6dea8"></script><script>
+<script src="engine.js?v=09719116d5"></script><script>
 const screenEl=document.querySelector('canvas'),keys=new Set(),places=['YAD LABANIM','ARLOZOROV','STATION PARK','WATER TOWER','HAEMEK PARK','STADIUM','BEIT SHALOM']
 let page=-1,solo=true,picks=[],paused=false,audioCtx,bot='',last=0,acc=0
 c=screenEl.getContext('2d')

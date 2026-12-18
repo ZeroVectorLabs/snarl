@@ -74,7 +74,7 @@ function stocks(){
    bursts.push({x:Math.max(-360,Math.min(1640,p.x)),y:p.y< -205?813:Math.max(-140,635-p.y),angle:p.y< -205?0:p.x<0?1.57:-1.57,color:colors[p.i],life:34})
    p.weapon=null;p.swing=null;p.tail=[];p.lives--;shots=[];sound('ko');freeze=10
    msg='RING OUT';until=t+50
-   Object.assign(p,{x:j?960:320,y:420,v:0,push:0,st:0,cd:0,guard:false,damage:0,inv:95,jumps:1,ground:false,walk:0})
+   Object.assign(p,{x:j?960:320,y:420,v:0,push:0,st:0,cd:0,low:false,guard:false,damage:0,inv:95,jumps:1,ground:false,walk:0})
  }
  if(P.some(p=>!p.lives)){
    over=true
@@ -185,16 +185,16 @@ function ringArt(){
  }
 }
 function start(a,b,s){revealFrame=0;endFrame=0;loot=null;bursts=[];P=[a,b].map((i,j)=>({i,lives:3,damage:0,jumps:2,ground:true,x:320+640*j,y:0,v:0,d:1-2*j,h:100,trail:100,e:100,st:0,cd:0,bones:0,items:[0,1,2].map(k=>380+90*k+j*(520-180*k))}));freeze=0;stage=s;platforms=layouts[s];t=0;shots=[];fx=[];over=false;until=0}
-function hit(p,q,d,smoke=false,heavy=false){
+function hit(p,q,d,smoke=false,heavy=false,height=239){
 if(ring&&q.inv)return
-let block=q.guard;freeze=block?2:heavy?6:3; q.trail=q.trail||q.h; if(!ring)q.h=Math.max(0,q.h-(block?(heavy?1:0):d));q.st=block?4:smoke?65:12;q.dizzy=smoke&&!block;q.cd=0;q.push=p.d*(block?3:heavy?15:5);q.e=Math.min(100,q.e+14)
+let block=q.guard;freeze=block?2:heavy?6:3; q.trail=q.trail||q.h; if(!ring)q.h=Math.max(0,q.h-(block?(heavy?1:0):d));q.st=block?4:smoke?65:12;q.dizzy=smoke&&!block;q.cd=0;q.low=false;q.push=p.d*(block?3:heavy?15:5);q.e=Math.min(100,q.e+14)
 if(ring&&!block){
  q.damage+=d*2
  q.push=Math.sign(q.x-p.x||p.d)*(heavy?29:14+d)* (1+q.damage/83)
  q.st=smoke?32:Math.min(27,8+Math.floor(q.damage/9))
  q.v=Math.min(29,7+q.damage*.1+(heavy?6:0));q.ground=false
 }
-fx.push({x:q.x-p.d*53,y:ring?396-q.y:Math.max(180,396-q.y),n:10,heavy:heavy&&!block,color:block?'#8cf':colors[p.i]});sound('hit')
+fx.push({x:q.x-p.d*53,y:ring?635-height-q.y:Math.max(180,635-height-q.y),n:10,heavy:heavy&&!block,color:block?'#8cf':colors[p.i]});sound('hit')
 }
 // The shutter runs on display ticks. Fight time advances at one third speed
 // through the reveal, returning to full speed before the animal makes contact.
@@ -251,6 +251,9 @@ function signature(z,frame){
  stroke([[0,bottom+28],[1280,bottom-28]],col,4)
  c.restore()
 }
+// Cooldowns count down. The contact frame also drives the animation.
+const lowPunch={contact:14,reach:248,height:105,damage:4}
+const lowKick={contact:20,reach:285,height:45,damage:6}
 function step(inputs){
 if(over){aftermath();return}
 if(freeze>0){freeze--;return}
@@ -265,7 +268,12 @@ p.trail=Math.max(p.h,(p.trail||100)-.65);if(!ring)p.d=j?-1:1;else if(!p.cd)p.d=M
 p.x+=p.push||0;p.push=(p.push||0)*.85
 if(p.st>0){p.walk=0;p.st--;continue}
 p.guard=k.includes('b')&&!p.cd&&(ring?p.ground:!p.y)
-if(!p.cd&&!p.guard){
+if(p.guard&&/[pk]/.test(k)){
+ // A grounded chord commits to an unarmed strike, even with a pickup.
+ p.guard=false;p.walk=0;p.swing=null;p.low=true
+ p.a=k.includes('k')?2:1
+ p.cd=p.a===1?20:30;sound('swing')
+}else if(!p.cd&&!p.guard){
 p.walk=+k.includes('r')-k.includes('l');p.x+=p.walk*(ring?10:5.6)
 if(!ring&&k.includes('j')&&!p.y)p.v=21
 let steal=i===1&&q.i===0&&p.bones===3
@@ -281,7 +289,14 @@ p.cd=p.a===1?20:30;sound('swing')}
 }
 if(p.cd){
 p.cd--;if(p.cd<8)p.x+=3*(+k.includes("r")-k.includes("l"))
-if(p.a<3&&p.cd===(p.a===1?14:20)&&dist<(p.a===1?(p.swing!=null?397:245):295)&&Math.abs(p.y-q.y)<140)hit(p,q,p.a===1?(p.swing!=null?9:4):6,false,p.a===1&&p.swing!=null)
+if(p.low){
+ const move=p.a===2?lowKick:lowPunch, gap=(q.x-p.x)*p.d, rise=q.y-p.y
+ if(p.cd===move.contact&&(ring?p.ground:!p.y)&&gap>=0&&gap<move.reach
+    &&rise>=-50&&rise<Math.min(75,move.height)){
+   hit(p,q,move.damage,false,false,move.height-rise)
+ }
+ if(!p.cd)p.low=false
+}else if(p.a<3&&p.cd===(p.a===1?14:20)&&dist<(p.a===1?(p.swing!=null?397:245):295)&&Math.abs(p.y-q.y)<140)hit(p,q,p.a===1?(p.swing!=null?9:4):6,false,p.a===1&&p.swing!=null)
 }
 if(i===1&&q.i===0){p.items=p.items.filter(x=>{if(Math.abs(x-p.x)<40&&!p.y){p.bones++;sound('coin');return false}return true});if(!p.items.length&&!p.bones&&t%180===0)p.items=[350,630,930]}
 }
@@ -1173,7 +1188,8 @@ if(combo){
  c.save();c.globalAlpha=.56*Math.sin(beatAge*Math.PI/45)
  box(0,0,1280,720,'#0c041e');c.restore()
 }
-P.forEach(fighter)
+if(P[0].low&&!P[1].low){fighter(P[1]);fighter(P[0])}
+else P.forEach(fighter)
 shots.forEach(effect)
 shots.forEach(contactTrace)
 for(const f of fx){
@@ -1216,7 +1232,31 @@ const heads=[
 [188,477,599,485,944,475,191,343,472,330,767,412,1073,355,1311,330,1555,351],
 [185,889,595,897,949,886,194,635,473,620,768,704,1070,645,1312,620,1551,645]]
 const fitted=new Map()
+// Reuse each fighter's strike art. Adjacent bands share their edges:
+// plant the feet, lower the hips and angle the leading limb toward the floor.
+function lowPose(p,assets){
+ const kick=p.a===2, contact=(kick?lowKick:lowPunch).contact, dt=contact-p.cd
+ const extension=ease((dt+4)/4)*(1-ease((dt-2)/(kick?9:6)))
+ if(!extension){
+   const load=ease((dt+(kick?10:6))/(kick?6:2))
+   c.save();c.translate(-9*Math.sin(Math.PI*load),0)
+   keyPose(p.i,0);c.restore();return
+ }
+ const hip=[148,165,172,146,185,166,160,157,186][p.i]
+ const dx=(kick?18:40)*extension, dy=hip*(.39+.09*extension)
+ const joint=kick?36:74, slope=(kick ? .67 : .63)*(.55+.45*extension)
+ const strike={...p,low:false,cd:contact}
+ function band(x,y,w,h,b,cx,d,e,f){
+   c.save();c.transform(1,b,cx,d,e,f)
+   c.beginPath();c.rect(x,y,w,h);c.clip()
+   pose(strike,assets);c.restore()
+ }
+ band(-400,-hip,800,hip+60,0,-dx/hip,1-dy/hip,0,0)
+ band(-400,-600,400+joint,601-hip,0,0,1,dx,dy)
+ band(joint-1,-600,400,601-hip,slope,0,1,dx,dy-slope*joint)
+}
 function pose(p,assets=img){
+if(p.low&&p.cd&&!p.st)return lowPose(p,assets)
 let {i,st,cd}=p,k=p.a===2,phase=k?7:6
 let a=st&&!p.guard?8:p.guard?5:cd?(cd>(k?20:14)||cd<(k?11:8)?phase:k?2:1):(ring?!p.ground:p.y)?7:p.walk?[0,3,0,4][Math.floor(t/7)%4]:0
 if(!st&&cd&&p.a===3){
