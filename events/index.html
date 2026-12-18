@@ -139,6 +139,10 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
 .note,.item span,.empty{font-weight:400}
 .field input{min-width:0;width:100%}
 #dayList .btn{background:var(--line)}
+.eventActions{display:flex;flex-wrap:wrap;gap:10px}
+#discordBtn{background:#5159d9;color:white}
+#discordHint{font-size:14px;line-height:1.4;color:var(--soft)}
+@media(max-width:480px){.eventActions{width:100%}.eventActions button{flex:auto;font-size:14px;padding:12px}}
 </style>
 </head>
 <body>
@@ -156,7 +160,10 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
       <h1>Levi's <span>Events</span></h1>
 
     </div>
-    <button class="btn primary" id="addBtn" type="button">+ Add event</button>
+    <div class="eventActions">
+      <button class="btn primary" id="addBtn" type="button">+ Add event</button>
+      <button class="btn" id="discordBtn" type="button">+ Discord meeting</button>
+    </div>
   </div>
 
   <div class="layout">
@@ -192,8 +199,9 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
     <div class="field"><label for="fPlace">Where (optional)</label><input id="fPlace" maxlength="80" placeholder="e.g. Rehovot" autocomplete="off"></div>
     <div class="field"><label for="fDiscord">Discord meeting link (optional)</label>
       <input id="fDiscord" type="url" placeholder="https://discord.gg/…" aria-describedby="discordHint">
-      <small id="discordHint">Paste a Discord invite, voice channel or event link. Tap the saved event to open Discord.</small>
+      <small id="discordHint">Use a voice channel invite for guests. Channel and event links may require server membership. Saving here adds the meeting to this browser only.</small>
     </div>
+    <button class="btn ghost" id="copyInvite" type="button" hidden>Copy Discord link</button>
     <div class="field"><label for="fNotes">Notes (optional)</label><textarea id="fNotes" maxlength="400" placeholder="Who's coming, what to bring…"></textarea></div>
     <div class="field"><span style="font-size:13px;font-weight:800;color:var(--soft)" id="colLbl">Color</span><div class="colors" id="colors" role="radiogroup" aria-labelledby="colLbl"></div></div>
     <p class="err" id="err" hidden></p>
@@ -348,9 +356,28 @@ COLORS.forEach((c, i) => {
   $('colors').appendChild(l);
 });
 const dlg = $('dlg');
+function syncCopy(){
+  $('copyInvite').hidden = !discordLink($('fDiscord').value);
+  $('copyInvite').textContent = 'Copy Discord link';
+}
+$('fDiscord').oninput = syncCopy;
+$('copyInvite').onclick = async () => {
+  const link = discordLink($('fDiscord').value);
+  if (!link) return;
+  try {
+    await navigator.clipboard.writeText(link);
+    $('copyInvite').textContent = 'Link copied';
+  } catch {
+    $('fDiscord').select();
+    $('copyInvite').textContent = 'Link selected — copy manually';
+  }
+};
 function fill(e){
+  $('fDiscord').required = false;
+  $('fDiscord').labels[0].textContent = 'Discord meeting link (optional)';
   $('fTitle').value = e.title || ''; $('fDate').value = e.date || iso(today); $('fTime').value = e.time || '';
   $('fDiscord').value = e.discord || '';
+  syncCopy();
   $('fPlace').value = e.place || ''; $('fNotes').value = e.notes || '';
   ($('col-' + (e.color || 'orange')) || $('col-orange')).checked = true;
   $('err').hidden = true;
@@ -366,7 +393,7 @@ $('form').addEventListener('submit', ev => {
   if (!title){ $('err').textContent = 'Give the event a name.'; $('err').hidden = false; $('fTitle').focus(); return; }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){ $('err').textContent = 'Pick a date.'; $('err').hidden = false; $('fDate').focus(); return; }
   const discord = discordLink($('fDiscord').value);
-  if ($('fDiscord').value.trim() && !discord){
+  if (($('fDiscord').required || $('fDiscord').value.trim()) && !discord){
     $('err').textContent = 'Use a Discord invite, channel or event link starting with https://discord.gg/ or https://discord.com/';
     $('err').hidden = false;
     $('fDiscord').focus();
@@ -392,6 +419,12 @@ let tt;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2200); }
 
 $('addBtn').onclick = () => openNew(iso(view.getMonth() === today.getMonth() && view.getFullYear() === today.getFullYear() ? today : view));
+$('discordBtn').onclick = () => {
+  $('addBtn').click();
+  $('dlgTitle').textContent = 'New Discord meeting';
+  $('fDiscord').required = true;
+  $('fDiscord').labels[0].textContent = 'Discord meeting link (required)';
+};
 $('prevBtn').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); };
 $('nextBtn').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); };
 $('todayBtn').onclick = () => { view = new Date(today.getFullYear(), today.getMonth(), 1); render(); };
