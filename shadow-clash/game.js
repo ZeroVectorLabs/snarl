@@ -145,10 +145,10 @@ function move(i,j){
  const next=moves(turn),other=moves(1-turn)
  if(b?.t===3||!next.length||!other.length||round>300){
  let winner=b?.t===3?a.team:!next.length&&!other.length?-1:!next.length?1-turn:!other.length?turn:-1
- phase='end';render((winner<0?'Draw':winner===me?'Victory!':'Defeat')+' · '+(b?.t===3?'Flag captured':round>300?'Turn limit':'No moves left'),j);const finish=()=>celebrate(winner,b?.t===3?'Flag captured':round>300?'Turn limit':'No moves left');if(b)battle(a,b,msg,finish);else finish();return
+ phase='end';render((winner<0?'Draw':winner===me?'Victory!':'Defeat')+' · '+(b?.t===3?'Flag captured':round>300?'Turn limit':'No moves left'),j);const finish=()=>celebrate(winner,b?.t===3?'Flag captured':round>300?'Turn limit':'No moves left');if(b)battle(a,b,i,j,finish);else finish();return
  }
  render((msg?msg+' · ':'')+(turn===me?'Your turn':'Opponent’s turn…'),j)
- if(b)battle(a,b,msg)
+ if(b)battle(a,b,i,j)
  if(!link&&turn!==me){
  const score=([i,j])=>{
  if(difficulty==='Easy')return Math.random()+(board[j] ? .25 : 0)
@@ -167,7 +167,7 @@ function move(i,j){
  if(p)v+=p.seen?outcome(board[i].t,p.t)*9:4
  return v}
  const best=next.map(m=>[score(m),m]).sort((a,b)=>b[0]-a[0])[0][1]
- timer=setTimeout(()=>move(...best),b?3100:950)
+ timer=setTimeout(()=>move(...best),b?1650:950)
  }
 }
 function pop(title,body,...buttons){

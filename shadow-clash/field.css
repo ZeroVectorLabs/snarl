@@ -89,28 +89,13 @@ header,main{width:min(98vw,calc(155svh - 160px),1540px)}
 }
 
 :root{--a:#9edfff;--b:#ffa692}
-#fight{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:linear-gradient(#081332c9,#07192930 60%,#061828df),url(valley.svg) center/cover;color:white}
-#fight[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh}
-.stage{position:relative;width:min(100vw,148dvh,1300px);aspect-ratio:2.6;isolation:isolate}
-.stage:before{content:"";position:absolute;inset:60% -20% -12%;border-radius:50%;background:repeating-radial-gradient(ellipse,#ccab68 0 6%,#b9914f 6.2% 7%);box-shadow:0 10px #834924,0 14px #4d3321;border:5px solid #ffde86}
-.actor{position:absolute;bottom:5%;width:34%;filter:drop-shadow(0 6px 1px #0a182c42)}
-.hero{left:6%;z-index:2}.rival{right:6%}
-.rival .unit{scale:-1 1}
-.actor .unit,.champ .unit{overflow:visible}
+
+.exchange{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.exchange>div{position:absolute;width:calc(100% / 7);height:calc(100% / 6);filter:drop-shadow(0 3px 2px #16230866)}
+.exchange svg{display:block;width:100%;height:100%;overflow:visible}
+.engaged .unit,.engaged.hit:after{visibility:hidden}
 .weapon{transform-origin:71px 65px}
-.bladeA,.bladeB{transform-origin:73px 59px}
-.names,.verdict{z-index:3;font:bold italic clamp(19px,5vmin,60px) Georgia;text-shadow:0 4px 2px #14182f}
-.names{width:min(98vw,135dvh,1150px);display:flex;justify-content:space-around;align-items:center}
-.names span{width:38%;font:900 clamp(12px,2.3vmin,24px) Arial;text-transform:uppercase;letter-spacing:.08em}
-.names b{display:block;color:white;font:italic bold clamp(20px,5vmin,56px) Georgia;text-transform:none}
-.names em{font-size:1.6em;color:#ffda68}
-.team0{color:#87e4ff}.team1{color:#ffab83}
-.verdict{color:#fff4b3;margin-top:3vh}
-.impact{position:absolute;left:62%;top:47%;z-index:4}
-.impact i{position:absolute;width:5vmin;height:.7vmin;background:#fff9da;box-shadow:0 0 12px 4px orange;border-radius:100%}
-.impact:before{content:"";position:absolute;width:36vmin;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(white 10%,#ffe667 22%,#ff822a88 41%,transparent 70%);opacity:0;animation:boom .45s .94s}
-.blast .impact:before{width:92vmin}
-@keyframes boom{0%{opacity:0;scale:.1}25%{opacity:1;scale:1}100%{opacity:0;scale:1.5}}
+.champ .unit{overflow:visible}
 #modal:has(.champ){overflow-x:hidden;background:repeating-conic-gradient(from 0deg,#fff4c7 0deg 12deg,#ffdf8b 12deg 24deg);border:4px solid #b68031}
 #modal:has(.champ) h2{font:bold italic 44px Georgia;margin-bottom:20px}
 .champ{width:min(42vw,24svh,180px);margin:auto;animation:cheer .74s infinite}
