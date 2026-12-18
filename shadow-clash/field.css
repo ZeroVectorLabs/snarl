@@ -103,3 +103,9 @@ header,main{width:min(98vw,calc(155svh - 160px),1540px)}
 .confetti{position:absolute;top:-12px;width:6px;height:11px;pointer-events:none}
 @keyframes cheer{0%,100%{transform:scale(1.04,.96)}50%{transform:translateY(-13%) rotate(5deg)}}
 @keyframes pump{to{transform:rotate(-24deg)}}
+
+.exchange .head{transform-origin:49px 49px}
+.exchange .legs{transform-origin:48px 76px}
+.exchange .arm{transform-origin:28px 55px}
+.exchange .bladeA,.exchange .bladeB{transform-origin:73px 59px}
+.exchange>div:nth-child(n+3){filter:none}

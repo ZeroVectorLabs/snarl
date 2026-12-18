@@ -10,10 +10,10 @@ function figure(side,gear,back){
  return `<svg viewBox="0 0 100 100" aria-hidden="true" class="unit">
  <ellipse cx="49" cy="91" rx="35" ry="7" fill="#385728" opacity=".32"/>
  <g stroke="#241f32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="#29263c">
- <path d="M29 75L26 90Q36 95 45 91L48 78L54 91Q64 95 72 90L68 74Z"/>
+ <path class="legs" d="M29 75L26 90Q36 95 45 91L48 78L54 91Q64 95 72 90L68 74Z"/>
  <path fill="${main}" d="M32 51Q18 57 19 75L29 73L28 81Q48 87 70 81L67 71L79 76Q79 55 62 51Z"/>
  <path fill="${shade}" d="M30 68Q47 73 67 68L69 75Q46 80 29 74Z"/>
- <path d="M29 55L6 65L16 54L4 48L31 45Z" fill="${main}"/>
+ <path class="arm" d="M29 55L6 65L16 54L4 48L31 45Z" fill="${main}"/>
  <g class="head"><path d="M20 42Q14 13 47 11Q80 9 79 42Q80 63 49 64Q18 63 20 42Z" fill="${side?'#5a2530':'#25253e'}"/>
  ${!side?`<path fill="#ffc48e" d="M21 34Q49 29 77 34L74 51Q49 55 24 51Z"/>
  <g fill="white" stroke-width="2"><path d="M26 35L47 40Q45 53 32 49Q26 47 26 35Z"/><path d="M72 35L51 40Q53 53 66 49Q72 47 72 35Z"/></g>
