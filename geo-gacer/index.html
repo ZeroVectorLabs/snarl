@@ -1,31 +1,11 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Geo Point</title>
-<link rel=stylesheet href=leaflet.css><link rel=stylesheet href=style.css>
-<body>
-<header><strong><svg viewBox="0 0 60 66" aria-hidden="true"><path fill="#ff456e" d="M30 65C20 52 3 39 3 27a27 27 0 0 1 54 0c0 12-17 25-27 38"/><circle cx="30" cy="27" r="17" fill="#26174c"/><path fill="#fff7cf" d="M42 14L34 31 18 39 26 22Z"/></svg>GEO <em>POINT</em></strong><span id=score></span></header>
-<div id=menu>
-<div class=panel>
-<h2>Choose your challenge</h2>
-<label for=player>Player name</label><input id=player maxlength=22 required placeholder="Enter your name" autocomplete=off>
-<div class=label>World tour <span>60 locations</span></div>
-<div id=modes></div>
-<div class=label>Special challenges</div>
-<button id=afula class=special><svg viewBox="0 0 80 62" aria-hidden="true"><circle cx="40" cy="25" r="22" fill="#ffdc70"/><path fill="#46e3c2" d="M0 44Q30 15 80 45V62H0"/><path fill="#183557" d="M4 58V39H16V25H29V49H35V35H43V17L51 9 59 17V40H69V31H78V58Z"/><path stroke="#fff19a" stroke-width="4" stroke-dasharray="4 4" d="M22 30V48M49 20V44M55 20V44"/></svg><span>Afula<small>5 streets · 3 min each · 25 m for full points</small></span><small id=cityBest></small></button>
-<button id=ultimate class=special><svg viewBox="0 0 80 62" aria-hidden="true"><path fill="#ff7a42" d="M34 4H66L42 25H62L17 62 29 35H11Z"/><path fill="#fff181" d="M36 4H60L35 28H52L20 56 33 31H16Z"/></svg><span>Ultimate Turns<small>5 turns · 10 to 1 min</small></span><small id=record></small></button>
-<details class=rank><summary>★　Leaderboard <span>＋</span></summary>
-<p>Best scores on this browser</p>
-<table><thead><tr><th>Player</th><th>World Tour</th><th>Ultimate best</th><th>Afula best</th></tr></thead><tbody></tbody></table></details></div>
-</div>
-<main hidden>
-<div id=bar><button id=back>← Menu</button><b id=status></b><span class=clock role=timer aria-label="Time remaining"></span></div>
-
-<details id=settings><summary>Street View settings</summary>
-<p id=storage>This browser remembers your Maps Embed API key on this site until you remove it or clear site data. The key is sent to Google for Street View.</p>
-<form><input type=password placeholder="Maps Embed API key" aria-label="Maps Embed API key" required autocomplete=off pattern="[A-Za-z0-9_-]{25,100}"> <button class=cta>Enable Street View</button> <button type=button id=forget>Remove key</button></form></details>
-<article><p id=setup >Enter your Maps Embed API key in Street View settings to explore.</p></article><div hidden id=walk><button id=resetView>↺ Return to start</button></div>
-<button id=openMap class=cta>Drop a pin ↗</button>
-<dialog id=atlas><div class=row><b id=progress></b><span class=clock role=timer aria-label="Time remaining"></span><button id=closeMap>← Street View</button></div>
-<div id=map aria-label="Guess map"></div>
-<section><span role=status id=msg></span><button class=cta id=submit disabled>Lock in guess</button><button class=cta id=next hidden>Next turn →</button></section>
-<details><summary>Timing &amp; scoring</summary><p>When time runs out, your last pin counts. No pin scores zero. The next timer starts when you advance.</p><p id=cityRules hidden>Within 25 m earns 2,000 points per turn, up to 10,000 in five turns. At 100 m you get 1,800, at 250 m 1,500, at 500 m 1,100, at 1 km 700 and at 2 km 300. Scores fall to zero at 5 km. Your best five-turn total goes on the leaderboard.</p><p id=worldRules>Within 1 km earns 5,000 points. At 10 km you get 4,800, at 100 km 4,000, at 500 km 3,000, at 2,000 km 1,500 and at 5,000 km 500. Points decrease smoothly between these distances and reach zero at 20,000 km. Your best score per level counts.</p></details></dialog>
-</main>
-<script src=leaflet.js></script><script src=places.js></script><script src=game.js></script></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Geo Point</title>
+<link rel="canonical" href="https://levi69.org/geo-point/">
+<script>location.replace('/geo-point/' + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url=/geo-point/"></noscript>
+</head>
+<body><a href="/geo-point/">Play Geo Point</a></body>
+</html>
