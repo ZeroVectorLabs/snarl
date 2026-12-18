@@ -140,7 +140,6 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
 .field input{min-width:0;width:100%}
 #dayList .btn{background:var(--line)}
 .eventActions{display:flex;flex-wrap:wrap;gap:10px}
-#discordBtn{background:#5159d9;color:white}
 #discordHint{font-size:14px;line-height:1.4;color:var(--soft)}
 @media(max-width:480px){.eventActions{width:100%}.eventActions .btn{flex:auto;font-size:14px;padding:12px}}
 </style>
@@ -163,7 +162,6 @@ form h2{font-family:var(--body);font-weight:700;font-size:26px;margin:0}
     <div class="eventActions">
       <a class="btn ghost" id="voiceInvite" href="https://discord.gg/Zn3UPPU4Eu" target="_blank" rel="noopener noreferrer" title="Join the Levi Events voice room on Levis">Join Discord ↗</a>
       <button class="btn primary" id="addBtn" type="button">+ Add event</button>
-      <button class="btn" id="discordBtn" type="button">+ Discord meeting</button>
     </div>
   </div>
 
@@ -365,17 +363,23 @@ COLORS.forEach((c, i) => {
   $('colors').appendChild(l);
 });
 const dlg = $('dlg');
-const sharedRoom = $('voiceInvite').href;
 const schedulingEndpoint = 'https://levi-discord-events.avijw96.workers.dev';
 let schedulerReady = false;
 fetch(schedulingEndpoint)
   .then(response => response.ok && response.json())
   .then(data => {
     schedulerReady = data?.ready === true;
-    if (schedulerReady && dlg.open && !editing) $('publishBox').hidden = false;
+    if (schedulerReady && dlg.open && !editing){
+      $('publishBox').hidden = false;
+      if (!$('fDiscord').value && !$('fTitle').value){
+        $('publish').checked = true;
+        $('publish').onchange();
+      }
+    }
   }).catch(() => {});
 $('publish').onchange = () => {
   $('organizer').hidden = !$('publish').checked;
+  $('fTime').labels[0].textContent = $('publish').checked ? 'Time (required)' : 'Time (optional)';
   $('fDiscord').parentElement.hidden = $('publish').checked;
   $('copyInvite').hidden = $('publish').checked || !discordLink($('fDiscord').value);
 };
@@ -401,7 +405,7 @@ function fill(e){
   $('fDiscord').required = false;
   $('fDiscord').labels[0].textContent = 'Discord meeting link (optional)';
   $('publishBox').hidden = !schedulerReady || !!editing;
-  $('publish').checked = false;
+  $('publish').checked = schedulerReady && !editing;
   $('publish').onchange();
   $('remoteNote').hidden = !e.scheduled;
   $('fTitle').value = e.title || ''; $('fDate').value = e.date || iso(today); $('fTime').value = e.time || '';
@@ -486,16 +490,6 @@ let tt;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2200); }
 
 $('addBtn').onclick = () => openNew(iso(view.getMonth() === today.getMonth() && view.getFullYear() === today.getFullYear() ? today : view));
-$('discordBtn').onclick = () => {
-  $('addBtn').click();
-  $('dlgTitle').textContent = 'New Discord meeting';
-  $('fDiscord').value = sharedRoom;
-  syncCopy();
-  $('publish').checked = schedulerReady;
-  $('publish').onchange();
-  $('fDiscord').required = true;
-  $('fDiscord').labels[0].textContent = 'Discord meeting link (required)';
-};
 $('prevBtn').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); };
 $('nextBtn').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); };
 $('todayBtn').onclick = () => { view = new Date(today.getFullYear(), today.getMonth(), 1); render(); };
