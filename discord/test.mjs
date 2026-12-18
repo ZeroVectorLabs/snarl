@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import worker from './worker.mjs';
+const env = {BOT_TOKEN:'test', ORGANIZER_KEY:'key', GUILD_ID:'12345678901234567', CHANNEL_ID:'12345678901234568'};
+const send = (key, start) => worker.fetch(new Request('https://worker.example/', {
+  method:'POST', headers:{Origin:'https://levi69.org', Authorization:'Bearer '+key},
+  body:JSON.stringify({name:'Team call', start})
+}), env);
+let calls = 0;
+globalThis.fetch = async (url, options) => {
+  calls++;
+  assert.equal(url, 'https://discord.com/api/v10/guilds/'+env.GUILD_ID+'/scheduled-events');
+  assert.equal(options.headers.Authorization, 'Bot test');
+  assert.deepEqual(JSON.parse(options.body), {name:'Team call', channel_id:env.CHANNEL_ID,
+    entity_type:2, privacy_level:2, scheduled_start_time:'2099-01-01T00:00:00.000Z'});
+  return Response.json({id:'12345678901234569'});
+};
+assert.equal((await send('wrong','2099-01-01')).status,401);
+assert.equal((await send('key','2000-01-01')).status,400);
+assert.equal((await (await send('key','2099-01-01')).json()).link,'https://discord.com/events/12345678901234567/12345678901234569');
+assert.equal(calls,1);
