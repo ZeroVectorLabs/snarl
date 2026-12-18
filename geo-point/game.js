@@ -182,6 +182,34 @@ window.gm_authFailure=()=>{
  streetRequest++
  streetUnavailable()
 }
+// Compare credits before displaying a panorama. Leave Google's attribution intact.
+function revealsPlace(credit,city,country){
+ const compact=text=>text.normalize('NFD').replace(/[\p{M}\s.-]/gu,'').toLowerCase()
+ const name=compact(credit||'')
+ const aliases={Prague:['Praha'],Hanoi:['Hà Nội','Việt Nam']}
+ return [city,country,...(aliases[city]||[])].some(label=>name.includes(compact(label)))
+}
+let startingStreet
+async function findStreet(service,source,request){
+ const [city,coords,country]=afula?['Afula',afulaStops[level],'Israel']:places[tier][level]
+ const [lat,lng]=coords.split(',').map(Number)
+ // Only look farther along nearby roads if the first credit gives away the answer.
+ for(const [north,east] of [[0,0],[170,0],[0,-210],[-260,0],[0,320],[340,-250]]){
+  const location={lat:lat+north/111320,lng:lng+east/(111320*Math.cos(lat*Math.PI/180))}
+  let result
+  try{
+   result=await service.getPanorama({location,radius:north||east?125:500,source})
+  }catch(error){
+   if(request!==streetRequest)return
+   if(error==='ZERO_RESULTS'||error?.code==='ZERO_RESULTS')continue
+   throw error
+  }
+  if(request!==streetRequest)return
+  const {data}=result
+  if(!revealsPlace(data.copyright,city,country))return data.location
+ }
+ throw Error('No suitable nearby panorama')
+}
 async function unlabelledStreet(request){
  const street=$('#street'), notice=$('#setup')
  notice.hidden=false
@@ -190,15 +218,13 @@ async function unlabelledStreet(request){
  try{
   const {StreetViewService,StreetViewPanorama,StreetViewSource}=await mapsReady
   if(request!==streetRequest)return
-  const [lat,lng]=(afula?afulaStops[level]:places[tier][level][1]).split(',').map(Number)
-  const {data}=await new StreetViewService().getPanorama({
-   location:{lat,lng},radius:500,source:StreetViewSource.OUTDOOR
-  })
+  const startLocation=startingStreet||await findStreet(new StreetViewService(),StreetViewSource.OUTDOOR,request)
   if(request!==streetRequest)return
+  startingStreet=startLocation
   notice.hidden=true
   street.hidden=false
   const options={
-   pano:data.location.pano,visible:true,pov:{heading:0,pitch:0},zoom:1,
+   pano:startLocation.pano,visible:true,pov:{heading:0,pitch:0},zoom:1,
    addressControl:false,showRoadLabels:false,linksControl:true,
    clickToGo:true,panControl:true,zoomControl:true,fullscreenControl:true
   }
@@ -266,6 +292,7 @@ function start(t,l){
  $('#next').hidden=true
  $('#openMap').disabled=!localGame
  window.scrollTo(0,0)
+ startingStreet=null
  const readyView=panorama()
  if(localGame)return prepareMap(id,city,country,coords)
  const request=streetRequest
@@ -273,7 +300,8 @@ function start(t,l){
  readyView.then(loaded=>{
   if(!loaded||request!==streetRequest||authFailed)return
   $('#openMap').disabled=false
-  prepareMap(id,city,country,coords)
+  const point=startingStreet.latLng
+  prepareMap(id,city,country,point?[point.lat(),point.lng()].join(","):coords)
  })
 }
 const bands=[[1,5000],[10,4800],[100,4000],[500,3000],[2000,1500],[5000,500],[20000,0]]

@@ -12,7 +12,7 @@ Dubai|25.2037,55.2488|UAE
 Rio de Janeiro|-22.9847,-43.2096|Brazil
 Amsterdam|52.3581,4.8584|Netherlands`,
 `Lisbon|38.7106,-9.1421|Portugal
-Prague|50.0871,14.4166|Czechia
+Prague|50.0884,14.4149|Czechia
 Toronto|43.6465,-79.3903|Canada
 Seoul|37.5721,126.9827|South Korea
 Cape Town|-33.9203,18.4178|South Africa
@@ -31,7 +31,7 @@ Valparaíso|-33.046,-71.628|Chile
 Bergen|60.381,5.333|Norway
 Budapest|47.486,19.033|Hungary
 Marrakesh|31.628,-7.995|Morocco
-Hanoi|21.044,105.833|Vietnam
+Hanoi|21.0431,105.8362|Vietnam
 Tallinn|59.415,24.704|Estonia
 Lima|-12.103,-77.017|Peru
 Bruges|51.185,3.189|Belgium`,
