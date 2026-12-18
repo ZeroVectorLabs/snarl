@@ -87,7 +87,7 @@ nav{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:5;dis
   .grid{gap:3px}
   .day{min-height:58px;padding:4px;border-radius:10px;align-items:center}
   .day .n{width:24px;height:24px;font-size:13px}
-  .day .ev,.day .more{display:none}
+  .day .meeting,.day .ev,.day .more{display:none}
   .day .dots{display:flex}
 }
 .dots{display:none;gap:3px;flex-wrap:wrap;justify-content:center}
@@ -96,6 +96,10 @@ nav{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:5;dis
 .side h3{font-family:var(--display);font-weight:700;font-size:22px;margin:0 0 10px}
 .list{display:flex;flex-direction:column;gap:8px}
 .item{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:18px;background:#fffcf6;border:0;text-align:left;cursor:pointer;width:100%;transition:transform .4s var(--spring)}
+.meeting{display:flex;align-items:center;gap:4px;min-width:0}
+.meeting .item{min-width:0}
+.editMeeting{padding:7px;color:#4149b4;font-weight:800;background:transparent;border:0;cursor:pointer}
+#dayList{padding:18px}
 .item:hover{transform:translateX(3px)}
 .item:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
 .date{border-radius:14px;padding:6px 0;text-align:center;line-height:1.05}
@@ -173,6 +177,7 @@ form h2{font-family:var(--display);font-weight:700;font-size:26px;margin:0}
   </div>
 </div>
 
+<dialog id="dayDialog" aria-label="Events on this day"><div class="list" id="dayList"></div></dialog>
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <form id="form" method="dialog" novalidate>
     <h2 id="dlgTitle">New event</h2>
@@ -182,6 +187,10 @@ form h2{font-family:var(--display);font-weight:700;font-size:26px;margin:0}
       <div class="field"><label for="fTime">Time (optional)</label><input id="fTime" type="time"></div>
     </div>
     <div class="field"><label for="fPlace">Where (optional)</label><input id="fPlace" maxlength="80" placeholder="e.g. Rehovot" autocomplete="off"></div>
+    <div class="field"><label for="fDiscord">Discord meeting link (optional)</label>
+      <input id="fDiscord" type="url" placeholder="https://discord.gg/…" aria-describedby="discordHint">
+      <small id="discordHint">Paste a Discord invite, voice channel or event link. Tap the saved event to open Discord.</small>
+    </div>
     <div class="field"><label for="fNotes">Notes (optional)</label><textarea id="fNotes" maxlength="400" placeholder="Who's coming, what to bring…"></textarea></div>
     <div class="field"><span style="font-size:13px;font-weight:800;color:var(--soft)" id="colLbl">Color</span><div class="colors" id="colors" role="radiogroup" aria-labelledby="colLbl"></div></div>
     <p class="err" id="err" hidden></p>
@@ -242,6 +251,36 @@ if (!events.length && (() => { try { return !localStorage.getItem(KEY + '-seen')
 
 /* ---------- month grid ---------- */
 const DOW = Array.from({length:7}, (_, i) => new Date(2023, 0, 1 + i).toLocaleDateString([], {weekday:'short'}));
+function discordLink(value){
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return '';
+    const path = url.pathname;
+    if (url.hostname === 'discord.gg' && /^\/[\w-]+\/?$/.test(path)) return url.href;
+    if (['discord.com','www.discord.com'].includes(url.hostname) &&
+        /^\/(invite\/[\w-]+|(?:channels|events)\/\d+\/\d+)\/?$/.test(path)) return url.href;
+  } catch {}
+  return '';
+}
+function eventRow(e, button){
+  const link = discordLink(e.discord);
+  button.onclick = ev => {
+    ev.stopPropagation();
+    if (link) window.open(link, '_blank', 'noopener,noreferrer');
+    else openEdit(e);
+  };
+  if (!link) return button;
+  button.title = 'Join ' + e.title + ' on Discord';
+  const row = document.createElement('div');
+  row.className = 'meeting';
+  const edit = document.createElement('button');
+  edit.className = 'editMeeting';
+  edit.textContent = 'Edit';
+  edit.setAttribute('aria-label', 'Edit ' + e.title);
+  edit.onclick = ev => { ev.stopPropagation(); openEdit(e); };
+  row.append(button, edit);
+  return row;
+}
 function render(){
   $('monthTitle').textContent = view.toLocaleDateString([], {month:'long', year:'numeric'});
   const g = $('grid'); g.innerHTML = '';
@@ -261,15 +300,14 @@ function render(){
     list.slice(0, 3).forEach(e => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ev';
       b.style.background = colorOf(e.color).bg;
-      b.textContent = (e.time ? fmtTime(e.time) + ' ' : '') + e.title;
-      b.onclick = ev => { ev.stopPropagation(); openEdit(e); };
-      cell.appendChild(b);
+      b.textContent = (discordLink(e.discord) ? 'Discord ↗ ' : '') + (e.time ? fmtTime(e.time) + ' ' : '') + e.title;
+      cell.appendChild(eventRow(e,b));
     });
     if (list.length > 3){ const m = document.createElement('span'); m.className = 'more'; m.textContent = `+${list.length - 3} more`; cell.appendChild(m); }
     if (list.length){ const dots = document.createElement('span'); dots.className = 'dots'; dots.innerHTML = list.slice(0, 4).map(e => `<i style="background:${colorOf(e.color).dot}"></i>`).join(''); cell.appendChild(dots); }
-    const add = () => { if (list.length && window.matchMedia('(max-width:640px)').matches) openEdit(list[0]); else openNew(key); };
+    const add = () => { if (list.length > 3 || (list.length && window.matchMedia('(max-width:640px)').matches)) showDay(list,key); else openNew(key); };
     cell.onclick = add;
-    cell.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); add(); } };
+    cell.onkeydown = ev => { if (ev.target !== cell) return; if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); add(); } };
     g.appendChild(cell);
   }
   renderUpcoming();
@@ -278,14 +316,26 @@ function renderUpcoming(){
   const box = $('upcoming'); box.innerHTML = '';
   const up = events.filter(e => parse(e.date) >= today).sort(sortEv).slice(0, 8);
   if (!up.length){ box.innerHTML = '<p class="empty">Nothing planned yet. Tap “Add event” to start.</p>'; return; }
-  up.forEach(e => {
+  up.forEach(e => box.appendChild(listItem(e)));
+}
+function showDay(list,key){
+  const box = $('dayList'), dialog = $('dayDialog');
+  box.replaceChildren(...list.map(listItem));
+  for (const label of ['Add event','Close']){
+    const button = document.createElement('button');
+    button.className = 'btn';
+    button.textContent = label;
+    button.onclick = () => { dialog.close(); if (label === 'Add event') openNew(key); };
+    box.appendChild(button);
+  }
+  dialog.showModal();
+}
+function listItem(e){
     const d = parse(e.date), c = colorOf(e.color);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'item';
     b.innerHTML = `<span class="date" style="background:${c.bg}"><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString([], {month:'short'}))}</small></span>
-      <span><strong>${esc(e.title)}</strong><span>${esc([d.toLocaleDateString([], {weekday:'short'}), fmtTime(e.time), e.place].filter(Boolean).join(' · '))}</span></span>`;
-    b.onclick = () => openEdit(e);
-    box.appendChild(b);
-  });
+      <span><strong>${esc(e.title)}</strong><span>${esc([d.toLocaleDateString([], {weekday:'short'}), fmtTime(e.time), discordLink(e.discord) ? 'Join Discord ↗' : '', e.place].filter(Boolean).join(' · '))}</span></span>`;
+    return eventRow(e,b);
 }
 
 /* ---------- dialog ---------- */
@@ -297,12 +347,13 @@ COLORS.forEach((c, i) => {
 const dlg = $('dlg');
 function fill(e){
   $('fTitle').value = e.title || ''; $('fDate').value = e.date || iso(today); $('fTime').value = e.time || '';
+  $('fDiscord').value = e.discord || '';
   $('fPlace').value = e.place || ''; $('fNotes').value = e.notes || '';
   ($('col-' + (e.color || 'orange')) || $('col-orange')).checked = true;
   $('err').hidden = true;
 }
 function openNew(date){ editing = null; $('dlgTitle').textContent = 'New event'; $('delBtn').hidden = true; fill({date}); showDlg(); }
-function openEdit(e){ editing = e.id; $('dlgTitle').textContent = 'Edit event'; $('delBtn').hidden = false; fill(e); showDlg(); }
+function openEdit(e){ if ($('dayDialog').open) $('dayDialog').close(); editing = e.id; $('dlgTitle').textContent = 'Edit event'; $('delBtn').hidden = false; fill(e); showDlg(); }
 function showDlg(){ if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); setTimeout(() => $('fTitle').focus(), 30); }
 function closeDlg(){ if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
 $('cancelBtn').onclick = closeDlg;
@@ -311,7 +362,14 @@ $('form').addEventListener('submit', ev => {
   const title = $('fTitle').value.trim(), date = $('fDate').value;
   if (!title){ $('err').textContent = 'Give the event a name.'; $('err').hidden = false; $('fTitle').focus(); return; }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){ $('err').textContent = 'Pick a date.'; $('err').hidden = false; $('fDate').focus(); return; }
-  const data = {title, date, time:$('fTime').value, place:$('fPlace').value.trim(), notes:$('fNotes').value.trim(), color:(document.querySelector('input[name=color]:checked') || {}).value || 'orange'};
+  const discord = discordLink($('fDiscord').value);
+  if ($('fDiscord').value.trim() && !discord){
+    $('err').textContent = 'Use a Discord invite, channel or event link starting with https://discord.gg/ or https://discord.com/';
+    $('err').hidden = false;
+    $('fDiscord').focus();
+    return;
+  }
+  const data = {discord, title, date, time:$('fTime').value, place:$('fPlace').value.trim(), notes:$('fNotes').value.trim(), color:(document.querySelector('input[name=color]:checked') || {}).value || 'orange'};
   if (editing){ const i = events.findIndex(e => e.id === editing); if (i >= 0) events[i] = {...events[i], ...data}; }
   else events.push({id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...data});
   const ok = store.save(events);
