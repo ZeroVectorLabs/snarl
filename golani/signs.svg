@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024">
+<defs>
+<linearGradient id="s" x2="0" y2="1"><stop stop-color="#815331"/><stop offset=".22" stop-color="#edd2a4"/><stop offset=".6" stop-color="#f4e9d4"/><stop offset="1" stop-color="#a68d72"/></linearGradient>
+<g id="c"><rect width="82" height="107" fill="#ce2340"/><text x="41" y="56" text-anchor="middle" font-family="Georgia" font-style="italic" font-weight="bold" font-size="16" fill="white">Coca-Cola</text><path d="M0 68Q24 82 45 72T82 72Q69 68 44 79T0 68" fill="white"/></g>
+</defs>
+<g fill="url(#s)" stroke="#603513" stroke-width="5">
+<path d="M485 379L655 332V427L485 456Z"/>
+<path d="M662 331L849 281V382L662 422Z"/>
+<path d="M864 278L1099 214V339L864 383Z"/>
+</g>
+<g font-family="Arial" text-anchor="middle" font-weight="bold" fill="#402919"><text font-size="27" transform="translate(570 404) skewY(-13)">מאפיית ליאור</text><text font-size="32" transform="translate(755 365) skewY(-13)">באגט ניר</text></g>
+<path d="M1114 211L1451 117V279L1114 339Z" fill="#fff7ed" stroke="#6c3f24" stroke-width="6"/>
+<g transform="matrix(.95 -.207 0 1.08 1119 220)">
+<use href="#c"/><use href="#c" x="261"/>
+<rect x="88" y="15" width="168" height="54" rx="9" fill="#cb2441"/>
+<text x="172" y="51" font-family="Arial" font-size="26" font-weight="900" text-anchor="middle" fill="#fff">פלאפל הנשיא</text>
+</g></svg>
