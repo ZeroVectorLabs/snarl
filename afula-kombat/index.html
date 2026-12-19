@@ -33,19 +33,30 @@ canvas.play~nav #guide{top:auto;bottom:1%;right:10%}
 <button id="tabTwo" onclick="tabSolo=false;renderKeys()">2 Players</button>
 <p id="keyHelp"></p><div id="keyGrid"></div>
 <p>Esc pauses · Enter starts or rematches · Click or use numbers to select</p>
-<p>Hold Down (Guard) + Punch or Kick for a low strike on the ground</p>
-<p>Platform Battle · Jump twice to recover · Guard + Jump drops through · Punch swings a pickup</p>
+<p>Hold Down (Guard) on the ground + Punch for a low jab or Kick for a sweep</p>
+<p>Platform Battle · Jump twice to recover · Guard + Jump drops through · Punch uses a pickup · Scepter fires fangs · Fan returns · Staff fires 3 tree bombs</p>
 <p>Dekel vs Ron · Collect three treats and use Special to call the dog</p>
 <button onclick="draft=defaults.map(a=>a.slice());renderKeys()">Defaults</button>
 <button onclick="closeKeys(false)">Close</button>
 <button class="on" onclick="closeKeys(true)">Save keys</button>
 </section>
 </main>
-<script src="engine.js?v=09719116d5"></script><script>
+<script src="engine.js?v=72c9b86435"></script><script>
 const screenEl=document.querySelector('canvas'),keys=new Set(),places=['YAD LABANIM','ARLOZOROV','STATION PARK','WATER TOWER','HAEMEK PARK','STADIUM','BEIT SHALOM']
 let page=-1,solo=true,picks=[],paused=false,audioCtx,bot='',last=0,acc=0
 c=screenEl.getContext('2d')
 sound=(kind,i)=>{if(!audioCtx)return;
+if(kind==='slam'){
+ const now=audioCtx.currentTime
+ for(const hz of [125,310]){
+   const o=audioCtx.createOscillator(),g=audioCtx.createGain()
+   o.type=hz===125?'sine':'triangle'
+   o.frequency.setValueAtTime(hz,now);o.frequency.exponentialRampToValueAtTime(36,now+.22)
+   g.gain.setValueAtTime(hz===125?.48:.15,now);g.gain.exponentialRampToValueAtTime(.001,now+.28)
+   o.connect(g);g.connect(audioCtx.destination);o.start(now);o.stop(now+.29)
+ }
+ return
+}
 if(kind==='special'||kind==='release'){
  const now=audioCtx.currentTime,base=[110,147,65,196,247,82,220,294,55][i],rise=kind==='special'
  for(let j=0;j<3;j++){

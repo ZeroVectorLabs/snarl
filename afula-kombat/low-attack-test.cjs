@@ -56,3 +56,38 @@ hit(P[1],P[0],4);assert.ok(!P[0].low&&!P[0].cd)
 setup(true);P[0].weapon={i:2,uses:3};step(['p','']);assert.equal(P[0].weapon.uses,2)
 `,env)
 console.log('Low strikes passed for all 9 fighters, both sides and modes, controls and counters')
+vm.runInContext(`
+for(const platform of [false,true])for(const side of [0,1])for(let i=0;i<9;i++){
+ setup(platform,226,i)
+ const q=P[1-side],cmd=side?['','bk']:['bk','']
+ for(let n=0;n<10;n++)step(cmd)
+ assert.ok(q.sweep&&q.v>0)
+ let airborne=false,grounded=false
+ for(let n=0;n<70&&!q.wake;n++){
+   step(['',''])
+   if(q.y>0)airborne=true
+   if(q.sweep?.land>=0){
+     grounded=true;assert.equal(q.y,0)
+     hit(P[side],q,4)
+   }
+ }
+ assert.ok(airborne&&grounded&&q.wake&&!q.sweep&&!q.st)
+ assert.equal(platform?q.damage:q.h,platform?12:94)
+ step(['b','b']);assert.ok(q.guard)
+}
+for(const [attack,defense] of [['bk','b'],['bk','j'],['bp',''],['k','']]){
+ setup()
+ for(let n=0;n<10;n++)step([attack,defense])
+ assert.ok(!P[1].sweep)
+}
+setup(true);P[1].inv=50
+for(let n=0;n<10;n++)step(['bk',''])
+assert.ok(!P[1].sweep&&!P[1].damage)
+setup(true);P[1].x=platforms[0][1]-10;P[0].x=P[1].x-226
+for(let n=0;n<10;n++)step(['bk',''])
+assert.ok(P[1].sweep)
+for(let n=0;n<20;n++)step(['',''])
+assert.ok(!P[1].sweep&&!P[1].ground,JSON.stringify([P[1],platforms]))
+step(['','j']);assert.ok(P[1].v>0)
+`,env)
+console.log('Sweep, landing, safe recovery and offstage jump checks passed')
