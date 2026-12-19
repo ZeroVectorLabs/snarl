@@ -1,20 +1,44 @@
 <!doctype html><html lang=he dir=rtl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>מפגש גולני • משמרת בעפולה</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(#673719,#170e0c);display:grid;place-items:center;height:100svh;color:#fff6d3;font:900 18px Arial}main{width:min(100vw,126svh);container-type:inline-size;box-shadow:0 10px 45px #000;border-radius:14px;overflow:hidden}section{position:relative;aspect-ratio:1.5;background:url(shop.webp) center/cover;touch-action:none}canvas,#entry,#cover{position:absolute;inset:0;width:100%;height:100%}#entry{background:linear-gradient(transparent 66%,#170801cc),url(signs.svg) center/cover,url(street.webp) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:end;padding:3%;gap:1cqw;cursor:pointer}button{font:inherit;border:2px solid #321606;box-shadow:inset 0 2px #ffffff88,0 3px #381709;background:linear-gradient(#ffe561,#ff9904);color:#3d1c05;padding:.6em 1em;border-radius:12px;cursor:pointer}button:active{transform:translateY(2px)}#start{font-size:3.2cqw;padding:.35em 1.6em}header,footer{display:flex;align-items:center;justify-content:space-around;background:#093d31;padding:.6cqw;font-size:clamp(12px,2.1cqw,24px);gap:.5em}footer{background:#321906;min-height:6cqw}header button,footer button{padding:.36em .7em}b{color:#ffda48}#hint{font-size:clamp(12px,1.95cqw,22px);text-align:center;flex:1}#cover{background:#191006de;display:grid;place-content:center;text-align:center;font-size:4cqw;gap:2cqw}[hidden]{display:none!important}#entry div{text-shadow:0 2px 4px black;font-size:2.4cqw}#serve{background:linear-gradient(#98f876,#48b554)}#entry:before{content:"▼";position:absolute;top:29%;left:22%;color:#ffe33a;font-size:6cqw;-webkit-text-stroke:2px #462101;filter:drop-shadow(0 4px 1px #0008);animation:b 1s infinite alternate}@keyframes b{to{translate:0 -10%}}
-#entry.poster{background:linear-gradient(transparent 76%,#180900ee),url(poster.webp) center/cover;padding:1%}#entry.poster:before{display:none}canvas{cursor:pointer}footer{flex-wrap:wrap;gap:.35em}#hint{flex-basis:100%;order:-1}#cover{font-size:3cqw}button:disabled{filter:grayscale(1)}#entry{background:linear-gradient(transparent 60%,#140b04ed),url(signs.svg) center/cover,url(street.webp) center/cover}#entry small{font-size:max(11px,1.6cqw)}#welcome{position:absolute;right:2%;bottom:3%;width:26%;border-radius:18px;border:3px solid #ffce4b;box-shadow:0 5px 12px #35140088}#entry{padding-bottom:2%}#entry div{line-height:1.3}#cover{font-size:max(17px,3.2cqw)}#entry small{display:inline-block;max-width:45cqw}header{font-size:clamp(12px,2.3cqw,25px)}</style>
-<main><header hidden><span id=stats></span><button aria-label="צליל" id=sound>♫</button><button id=pause>השהיה</button></header><section><canvas width=1536 height=1024></canvas>
+#entry.poster{background:linear-gradient(transparent 76%,#180900ee),url(poster.webp) center/cover;padding:1%}#entry.poster:before{display:none}canvas{cursor:pointer}footer{flex-wrap:wrap;gap:.35em}#hint{flex-basis:100%;order:-1}#cover{font-size:3cqw}button:disabled{filter:grayscale(1)}#entry{background:linear-gradient(transparent 60%,#140b04ed),url(signs.svg) center/cover,url(street.webp) center/cover}#entry small{font-size:max(11px,1.6cqw)}#welcome{position:absolute;right:2%;bottom:3%;width:26%;border-radius:18px;border:3px solid #ffce4b;box-shadow:0 5px 12px #35140088}#entry{padding-bottom:2%}#entry div{line-height:1.3}#cover{font-size:max(17px,3.2cqw)}#entry small{display:inline-block;max-width:45cqw}header{font-size:clamp(12px,2.3cqw,25px)}
+body{display:flex;align-items:center;justify-content:center;gap:16px;min-height:100svh;height:auto;flex-wrap:wrap}
+main{width:min(100vw,126svh,calc(100vw - 344px))}
+aside{width:312px;text-align:center;line-height:1.55}
+aside a{color:#ffda48;font-size:14px}
+iframe{display:block;border:0;margin:9px 0;width:100%;height:208px}
+#songstate{font-size:14px}
+@media(max-width:990px){body{flex-direction:column}main{width:min(100vw,126svh)}aside{width:min(96vw,360px)}}
+</style>
+<main><header hidden><span id=stats></span><button aria-label="צליל" id=sound>🔊</button><button id=pause>השהיה</button></header><section><canvas width=1536 height=1024></canvas>
 <div id=entry><img id=welcome src="poster.webp" alt="דודו מנהל מפגש גולני"><div>שדרות הנשיא ויצמן • עפולה<br><small>הכיתוב של מאפיית ליאור ובאגט ניר זמני ולא אומת בצילום</small></div><button id=start>בוא נתחיל</button></div>
 <div id=cover hidden><div id=result></div><button id=again></button></div></section>
-<footer hidden><span id=hint></span></footer>
-<audio id="track" preload="auto" loop src="afternoon.mp3"></audio><script>
+<footer hidden><span id=hint></span></footer></main><aside>גולני שלי • צה״ל 2026<div id="player"></div><div id="songstate">להשמעה לחצו על ▶ בנגן</div><a href="https://www.youtube.com/watch?v=OjikFMPW4Lw" target="_blank" rel="noopener">פתיחה ב־YouTube ↗</a></aside>
+<script>
 const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),c=cv.getContext('2d'),sheet=new Image,shop=new Image
 sheet.src='cutouts.webp';shop.src='shop.webp'
 const names=['פלאפל','סלט','צ׳יפס','חמוצים','טחינה'],people=['אורי','דנה','שמוליק','נועם','רחל','אלי','יעל'],ink='#361905'
+let player,loaded=false,asked=false
+function playSong(){
+ const r=$('player').getBoundingClientRect()
+ if(!loaded||mode!=='run'||r.top<0||r.bottom>innerHeight||muted)return
+ asked=true;player.playVideo()
+}
+function onYouTubeIframeAPIReady(){
+ player=new YT.Player('player',{height:208,width:312,videoId:'OjikFMPW4Lw',
+ playerVars:{playsinline:1,rel:0,origin:location.origin},
+ events:{onReady(){loaded=true;playSong()},
+ onStateChange(e){if(e.data===0&&mode==="run"&&!muted)playSong();$('songstate').textContent=e.data===1?'מתנגן עכשיו':e.data===3?'טוען…':'להשמעה לחצו על ▶ בנגן'},
+ onAutoplayBlocked(){ $('songstate').textContent='לחצו על ▶ בנגן כדי לשמוע את השיר' },
+ onError(e){$('songstate').textContent='הנגן אינו זמין כאן ('+e.data+'). ניתן לפתוח ב־YouTube'}
+ }})
+}
+if(location.protocol.startsWith('http')){
+ const api=document.createElement('script');api.src='https://www.youtube.com/iframe_api';document.head.append(api)
+}else $('songstate').textContent='לניגון משולב פתחו את המשחק באתר levi69.org'
 function sound(){
 if(audio||!window.AudioContext)return
 audio=new AudioContext;bus=audio.createGain();bus.connect(audio.destination)
-music=$('track');music.volume=.61
-if(location.protocol!=='file:')audio.createMediaElementSource(music).connect(bus)
 }
 function beep(f){
 if(!audio)return
@@ -54,7 +78,7 @@ const crowd=new Image,more=new Image
 crowd.src='customers.webp';more.src='more.webp'
 const cuts=[[0,0,430,930],[453,0,480,930],[934,60,602,964],[0,0,627,626],[627,0,627,626],[0,628,627,626],[627,628,627,626]]
 let departing=[]
-let mode='home',audio,bus,muted=false,record=0,sold,elapsed,orders,active,stock,refill,nextGuest,serial,ttl,message,burst,fx,ball,x,keys={},music,grab=0,impact=0,miss=0,particles=[],aim=430
+let mode='home',audio,bus,muted=false,record=0,sold,elapsed,orders,active,stock,refill,nextGuest,serial,ttl,message,burst,fx,ball,x,keys={},grab=0,impact=0,miss=0,particles=[],aim=430
 const pressure=()=>1-Math.exp(-elapsed/118)
 function sparks(px,py,colour){for(let i=0;i<12;i++)particles.push({px,py,colour,t:0,v:Math.random()*500-250,w:150+Math.random()*340})}
 const capacities=[10,6,6,6,6],yellow='#ffcf35',white='#fff6db',mint='#87ef94'
@@ -74,20 +98,20 @@ orders.push(o);if(!active)active=o;beep(525)
 function round(){
 mode='run';elapsed=ttl=refill=0;burst=null;stock=[...capacities];departing=[];orders=[];active=ball=null;fx=[];nextGuest=8;grab=impact=miss=0;particles=[];x=aim=430;addGuest()
 $('entry').hidden=$('cover').hidden=true;document.querySelectorAll('header,footer').forEach(e=>e.hidden=false)
-if(bus){bus.gain.value=muted?0:1;music.currentTime=0;music.play().catch(()=>{})}
+if(bus){bus.gain.value=muted?0:1}
 }
-function begin(){sound();sold=serial=0;round()}
+function begin(){sound();sold=serial=0;round();playSong()}
 function stop(state,reason){
-mode=state;keys={};if(bus){bus.gain.value=0;music.pause()}
+if(loaded&&player.getPlayerState()===1)player.pauseVideo();mode=state;keys={};if(bus){bus.gain.value=0}
 
 $('cover').hidden=false;$('result').innerHTML=reason+'<br><br>הוגשו '+sold+' • שיא אישי '+record
 $('again').textContent=state==='pause'?'חזרה לדוכן':'משמרת חדשה'
 }
-function pause(){if(mode==='run')stop('pause','המשחק בהשהיה');else if(mode==='pause'){mode='run';$('cover').hidden=true;if(bus){bus.gain.value=muted?0:1;music.play().catch(()=>{})}}}
+function pause(){if(mode==='run')stop('pause','המשחק בהשהיה');else if(mode==='pause'){mode='run';$('cover').hidden=true;playSong();if(bus){bus.gain.value=muted?0:1}}}
 $('again').onclick=()=>{if(mode==='pause')pause();else begin()}
 $('entry').onclick=()=>{if(crowd.naturalWidth&&more.naturalWidth&&shop.naturalWidth&&sheet.naturalWidth)begin();else{$('start').textContent='טוען…';Promise.all([crowd,more,shop,sheet].map(i=>i.decode())).then(begin).catch(()=>location.reload())}}
-$('sound').onclick=()=>{muted=!muted;if(music)music.muted=muted;if(bus&&mode==='run')bus.gain.value=muted?0:1;$('sound').textContent=muted?'♫ ×':'♫'}
-$('pause').onclick=pause;window.onblur=()=>{if(mode==='run')pause()}
+$('sound').onclick=()=>{muted=!muted;if(loaded){if(muted)player.mute();else{player.unMute();playSong()}}if(bus&&mode==='run')bus.gain.value=muted?0:1;$('sound').textContent=muted?'🔇':'🔊'}
+$('pause').onclick=pause;document.onvisibilitychange=()=>{if(document.hidden&&mode==='run')pause()}
 function count(o,i){return o.items.filter(v=>v===i).length}
 function ready(o){return o.pita&&o.goal.every((v,i)=>v===count(o,i))}
 function pita(){if(mode==='run'&&!active.pita){active.pita=true;grab=.28;ttl=0;beep(380)}}
