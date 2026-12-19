@@ -122,7 +122,6 @@ function ready(o){return o.pita&&o.goal.every((v,i)=>v===count(o,i))}
 let breadLeft=4
 function syncBread(){
  const button=$('bread')
- button.textContent='מילוי פיתות  '+breadLeft+'/4'
  button.disabled=breadLeft===4
  button.classList.toggle('empty',!breadLeft)
 }
@@ -240,6 +239,22 @@ else{miss=.42;beep(133)}
 ball=null
 }}
 }
+const tense=new Image,angry=new Image
+tense.src='tense.webp';angry.src='angry.webp'
+// Atlas bounds, horizontal registration and rendered height at the counter.
+const poses=[
+ [0,0,384,500,190,432],[384,0,384,500,582,435],[770,0,389,500,976,469],
+ [1160,0,376,500,1344,438],[0,515,384,495,191,438],
+ [384,515,409,495,584,438],[802,515,364,495,985,438]
+]
+function waitingPose(o,r){
+ const art=r>=.72?angry:tense
+ if(r<.3||!art.naturalWidth)return false
+ const [sx,sy,sw,sh,anchor,height]=poses[o.id]
+ const scale=height/sh
+ c.drawImage(art,sx,sy,sw,sh,(sx-anchor)*scale,0,sw*scale,height)
+ return true
+}
 function actor(o){
 const out=0
 const p=Math.min(1,o.walk/1.35),walk=1-p,phase=elapsed*3+o.id,r=o.age/o.max
@@ -250,8 +265,13 @@ let h=(o.id<3?575:438)*(1-walk*.25)
 let w=h*o.sw/o.sh*.94
 c.save();c.beginPath();c.rect(0,156,1536,492);c.clip()
 c.translate(u,217+walk*72+Math.sin(phase)*4+walk*stride*15-(happy?Math.sin(out*6)*22:0)+(o.id===2?-36:0))
-c.rotate(.018*Math.sin(phase)+(walk+out)*.09*stride+(r>.72?.045*Math.sin(phase*6):0))
-c.drawImage(o.id<3?crowd:more,o.sx,o.sy,o.sw,o.sh,-w/2,0,w,h)
+c.rotate(.018*Math.sin(phase)+(walk+out)*.09*stride+(Math.max(0,r-.3)*.047*Math.sin(phase*(r>.72?4:2))))
+// A brief shoulder dip masks the pose change without blending extra limbs.
+const shift=Math.min(Math.abs(r-.3),Math.abs(r-.72))*o.max
+const dip=Math.max(0,1-shift/.25)**2
+c.translate(0,13*dip)
+c.scale(1,1-.03*dip)
+if(!waitingPose(o,r))c.drawImage(o.id<3?crowd:more,o.sx,o.sy,o.sw,o.sh,-w/2,0,w,h)
 if(happy){let hand=Math.min(1,out*3);sprite(3,48+(o.from-u)*(1-hand),310-85*Math.sin(hand*Math.PI),182-42*hand);box(-91,5,182,61,ink);txt('תודה!',0,51,42,yellow)}
 c.restore()
 if(happy||p<.8)return
@@ -590,8 +610,6 @@ for(let p of particles){let t=p.t;c.save();c.translate(p.px+p.v*t,p.py-p.w*t+720
 tank()
 if(!guest)for(let i=0;i<3;i++){
 let a=stations[i]
-box(a-131,655,262,69,ink,34);box(a-125,661,250,57,yellow,28)
-txt(names[i],a,702,38)
 box(a-135,922,270,71,ink);txt(refill?'ממלאים…':stock[i]?'מלאי '+stock[i]+'/'+capacities[i]:'למלא עכשיו',a,956,32,stock[i]<2?'#ff9574':white)
 box(a-113,967,226*stock[i]/capacities[i],10,mint)
 }
